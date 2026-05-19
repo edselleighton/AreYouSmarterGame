@@ -38,7 +38,7 @@ public class HighScoreRepository {
         String fileName = "assets/highscores.json";
         List<ScoreEntry> hs = new ArrayList<ScoreEntry>();
 
-        Path path = Paths.get(fileName);
+        Path path = utils.AssetPath.asPath(fileName);
         try {
             if(!Files.exists(path)){
             Files.write(path, "[]".getBytes());
@@ -49,12 +49,12 @@ public class HighScoreRepository {
                 
 
         try {
-            String json = new String(Files.readAllBytes(Paths.get(fileName)));
+            String json = new String(Files.readAllBytes(utils.AssetPath.asPath(fileName)));
 
             Gson gson = new Gson();
             List<ScoreItem> highScoreJson = gson.fromJson(
                     json,
-                    new TypeToken<List<String>>() {}.getType()
+                    new TypeToken<List<ScoreItem>>() {}.getType()
             );
 
             List<ScoreEntry> scoreEntrys = new ArrayList<>();

@@ -1,6 +1,6 @@
 package ui;
 
-import Utils.Sound;
+import utils.Sound;
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;  
@@ -41,7 +41,7 @@ public class SplashScreenPanel extends JPanel {
 
         add(layeredPane, BorderLayout.CENTER);
 
-        ImageIcon bgIc = new ImageIcon(BACKGROUND);
+        ImageIcon bgIc = new ImageIcon(utils.AssetPath.path(BACKGROUND));
         if (bgIc.getIconWidth() > 0)
             bgImage = bgIc.getImage().getScaledInstance(screen.width, screen.height, Image.SCALE_SMOOTH);
 
@@ -49,7 +49,7 @@ public class SplashScreenPanel extends JPanel {
         bgLabel.setBounds(0, 0, screen.width, screen.height);
         layeredPane.add(bgLabel, Integer.valueOf(0));
 
-        ImageIcon cloudIc = new ImageIcon(CLOUD_IMAGE);
+        ImageIcon cloudIc = new ImageIcon(utils.AssetPath.path(CLOUD_IMAGE));
         int cloudW = (int) (screen.width * 0.25);
         int cloudH = (int) ((double) cloudIc.getIconHeight() / cloudIc.getIconWidth() * cloudW);
         Image cloudScaled = cloudIc.getImage().getScaledInstance(cloudW, cloudH, Image.SCALE_SMOOTH);
@@ -68,7 +68,7 @@ public class SplashScreenPanel extends JPanel {
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
 
         JLabel titleLabel = new JLabel();
-        ImageIcon titleIc = new ImageIcon(TITLE_IMAGE);
+        ImageIcon titleIc = new ImageIcon(utils.AssetPath.path(TITLE_IMAGE));
 
         int titleW = (int) (screen.width * 0.90);
         int titleH = (int) ((double) titleIc.getIconHeight() / titleIc.getIconWidth() * titleW);
@@ -104,7 +104,7 @@ public class SplashScreenPanel extends JPanel {
         titlePulseTimer.start();
 
         JLabel pressLabel = new JLabel();
-        ImageIcon pressIc = new ImageIcon(PRESS_START);
+        ImageIcon pressIc = new ImageIcon(utils.AssetPath.path(PRESS_START));
 
         if (pressIc.getIconWidth() > 0) {
             int w = (int) (screen.width * 0.20);

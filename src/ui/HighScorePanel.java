@@ -1,6 +1,6 @@
 package ui;
 
-import Utils.Sound;
+import utils.Sound;
 import java.awt.*;
 import javax.swing.*;
 
@@ -9,7 +9,7 @@ public class HighScorePanel extends JPanel {
     private final GameWindow parent;
 
     private static final String BACKGROUND =
-        "assets/background_2.png";
+        "assets/Background_2.png";
     private static final String BTN_BACK =
         "assets/BACK.png";
 
@@ -23,7 +23,7 @@ public class HighScorePanel extends JPanel {
         
 
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
-        ImageIcon bgIc = new ImageIcon(BACKGROUND);
+        ImageIcon bgIc = new ImageIcon(utils.AssetPath.path(BACKGROUND));
         if (bgIc.getIconWidth() > 0) {
             bgImage = bgIc.getImage().getScaledInstance(
                     screen.width, screen.height, Image.SCALE_SMOOTH
@@ -40,7 +40,7 @@ public class HighScorePanel extends JPanel {
             parent.switchTo(GameWindow.CARD_MENUOPTIONS);
             JComponent menu = parent.getScreen(GameWindow.CARD_MENUOPTIONS);
             HelpersUI.fadeInComponent(menu, 18, 0.06f, null);
-            Sound.playSFX("assets/clicked.wav");
+            Sound.playSFX("assets/Clicked.wav");
         });
 
         JPanel bottomLeft = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 20));
@@ -53,7 +53,7 @@ public class HighScorePanel extends JPanel {
     private JButton makeImageButton(String imagePath) {
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
 
-        ImageIcon rawIcon = new ImageIcon(imagePath);
+        ImageIcon rawIcon = new ImageIcon(utils.AssetPath.path(imagePath));
         int newWidth = (int) (screen.width * 0.15);
         int newHeight = (int)((double) rawIcon.getIconHeight() /
                 rawIcon.getIconWidth() * newWidth);

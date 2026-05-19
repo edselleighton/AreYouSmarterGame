@@ -40,7 +40,7 @@ public class QuestionPanel extends JPanel{
         this.parent = parent;
 
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
-        ImageIcon bgIc = new ImageIcon(BACKGROUND);
+        ImageIcon bgIc = new ImageIcon(utils.AssetPath.path(BACKGROUND));
 
         if (bgIc.getIconWidth() > 0)
             bgImage = bgIc.getImage().getScaledInstance(
@@ -220,7 +220,7 @@ public class QuestionPanel extends JPanel{
     private JButton makeImageButton(String imagePath, String name) {
 
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
-        ImageIcon rawIcon = new ImageIcon(imagePath);
+        ImageIcon rawIcon = new ImageIcon(utils.AssetPath.path(imagePath));
 
         int newWidth = (int) (screen.width * 0.10);
         int newHeight = (int) ((double) rawIcon.getIconHeight() /

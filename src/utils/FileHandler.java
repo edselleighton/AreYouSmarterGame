@@ -1,4 +1,4 @@
-package Utils;
+package utils;
 
 // Save/load high scores
 // Reads csv of questions for QuestionBank

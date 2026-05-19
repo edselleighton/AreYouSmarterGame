@@ -1,6 +1,6 @@
 package ui;
 
-import Utils.Sound;
+import utils.Sound;
 import core.Category;
 import java.awt.*;
 import javax.swing.*;
@@ -31,14 +31,14 @@ public class CategoryPanel extends JPanel {
 
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
 
-        ImageIcon bgIc = new ImageIcon(BACKGROUND);
+        ImageIcon bgIc = new ImageIcon(utils.AssetPath.path(BACKGROUND));
         if (bgIc.getIconWidth() > 0) {
             bgImage = bgIc.getImage().getScaledInstance(
                     screen.width, screen.height, Image.SCALE_SMOOTH);
         }
 
         // CHARLIE at 1.6x size
-        ImageIcon charlieIcon = new ImageIcon(CHARLIE);
+        ImageIcon charlieIcon = new ImageIcon(utils.AssetPath.path(CHARLIE));
         charlieImage = charlieIcon.getImage().getScaledInstance(
                 (int)(charlieIcon.getIconWidth() * 2),
                 (int)(charlieIcon.getIconHeight() * 2),
@@ -51,7 +51,7 @@ public class CategoryPanel extends JPanel {
 
         middleContainer.setBorder(BorderFactory.createEmptyBorder(0, -160, -80, 0));
 
-        // This panel contains the buttons (2×2)
+        // This panel contains the buttons (2x2)
         JPanel centerPanel = new JPanel(new GridLayout(2, 2, 10, 10));
         centerPanel.setOpaque(false);
         centerPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20)); 
@@ -73,7 +73,7 @@ public class CategoryPanel extends JPanel {
         add(middleContainer, BorderLayout.CENTER);
 
         
-        // BOTTOM — BACK BUTTON
+        // BOTTOM - BACK BUTTON
         JPanel bottom = new JPanel(new BorderLayout());
         bottom.setOpaque(false);
 
@@ -96,7 +96,7 @@ public class CategoryPanel extends JPanel {
     }
 
     private JButton makeLargeButton(String path, String actionName) {
-        ImageIcon icon = new ImageIcon(path);
+        ImageIcon icon = new ImageIcon(utils.AssetPath.path(path));
         Image scaled = icon.getImage().getScaledInstance(
                 (int)(icon.getIconWidth() * 1.4),
                 (int)(icon.getIconHeight() * 1.4),
@@ -136,7 +136,7 @@ public class CategoryPanel extends JPanel {
     }
 
     private JButton makeSmallButton(String path, String actionName) {
-        ImageIcon icon = new ImageIcon(path);
+        ImageIcon icon = new ImageIcon(utils.AssetPath.path(path));
         Image scaled = icon.getImage().getScaledInstance(
                 (int)(icon.getIconWidth() * 0.55),
                 (int)(icon.getIconHeight() * 0.55),

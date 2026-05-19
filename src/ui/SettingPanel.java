@@ -1,6 +1,6 @@
 package ui;
 
-import Utils.Sound;
+import utils.Sound;
 import java.awt.*;
 import javax.sound.sampled.Clip;
 import javax.sound.sampled.FloatControl;
@@ -24,7 +24,7 @@ public class SettingPanel extends JPanel {
         setOpaque(false);
 
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
-        ImageIcon bgIc = new ImageIcon(BACKGROUND);
+        ImageIcon bgIc = new ImageIcon(utils.AssetPath.path(BACKGROUND));
 
         if (bgIc.getIconWidth() > 0)
             bgImage = bgIc.getImage().getScaledInstance(
@@ -88,7 +88,7 @@ public class SettingPanel extends JPanel {
         HelpersUI.addHoverSFX(backBtn, "assets/Hover.wav");
 
         backBtn.addActionListener(e -> {
-            Sound.playSFX("assets/clicked.wav");
+            Sound.playSFX("assets/Clicked.wav");
 
             parent.switchTo(GameWindow.CARD_MENUOPTIONS);
 
@@ -149,7 +149,7 @@ public class SettingPanel extends JPanel {
         return 5;
     }
 
-    // Tick → dB
+    // Tick to dB
     private float mapBGMdB(int tick) {
         switch (tick) {
             case 0: return -80f;   // mute
@@ -194,7 +194,7 @@ public class SettingPanel extends JPanel {
     private JLabel makeScaledIcon(String path, double widthPercent) {
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
 
-        ImageIcon raw = new ImageIcon(path);
+        ImageIcon raw = new ImageIcon(utils.AssetPath.path(path));
         int newWidth = (int) (screen.width * widthPercent);
         int newHeight = (int) ((double) raw.getIconHeight() /
                 raw.getIconWidth() * newWidth);
@@ -205,7 +205,7 @@ public class SettingPanel extends JPanel {
 
     private JButton makeImageButton(String imagePath) {
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
-        ImageIcon rawIcon = new ImageIcon(imagePath);
+        ImageIcon rawIcon = new ImageIcon(utils.AssetPath.path(imagePath));
 
         int newWidth = (int) (screen.width * 0.16);
         int newHeight = (int) ((double) rawIcon.getIconHeight() /

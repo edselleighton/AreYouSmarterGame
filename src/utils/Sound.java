@@ -1,4 +1,4 @@
-package Utils;
+package utils;
 
 import java.io.File;
 import javax.sound.sampled.*;
@@ -27,7 +27,7 @@ public class Sound {
      *  --------------------------- */
     public static void playSFX(String path) {
         try {
-            AudioInputStream audio = AudioSystem.getAudioInputStream(new File(path));
+            AudioInputStream audio = AudioSystem.getAudioInputStream(AssetPath.file(path));
             Clip clip = AudioSystem.getClip();
             clip.open(audio);
 
@@ -56,7 +56,7 @@ public class Sound {
         try {
             stopOnly();
 
-            AudioInputStream audio = AudioSystem.getAudioInputStream(new File(path));
+            AudioInputStream audio = AudioSystem.getAudioInputStream(AssetPath.file(path));
             bgmClip = AudioSystem.getClip();
             bgmClip.open(audio);
 
@@ -126,5 +126,3 @@ public class Sound {
         }
     }
 }
-
-

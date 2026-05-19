@@ -1,6 +1,6 @@
 package ui;
 
-import Utils.Sound;
+import utils.Sound;
 import java.awt.*;
 import javax.swing.*;
 
@@ -8,7 +8,7 @@ public class MenuOptionsPanel extends JPanel {
 
     private final GameWindow parent;
 
-    private static final String BACKGROUND = "assets/background_2.png";
+    private static final String BACKGROUND = "assets/Background_2.png";
     private static final String BTN_HOWTOPLAY = "assets/HOW TO PLAY.png";
     private static final String BTN_HIGHSCORES = "assets/HIGHSCORES.png";
     private static final String BTN_SETTINGS = "assets/SETTINGS.png";
@@ -23,7 +23,7 @@ public class MenuOptionsPanel extends JPanel {
 
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
 
-        ImageIcon bgIc = new ImageIcon(BACKGROUND);
+        ImageIcon bgIc = new ImageIcon(utils.AssetPath.path(BACKGROUND));
         if (bgIc.getIconWidth() > 0)
             bgImage = bgIc.getImage().getScaledInstance(
                     screen.width, screen.height, Image.SCALE_SMOOTH
@@ -54,26 +54,26 @@ public class MenuOptionsPanel extends JPanel {
             parent.switchTo(GameWindow.CARD_HOWTOPLAY);
             JComponent howToPlay = parent.getScreen(GameWindow.CARD_HOWTOPLAY);
             HelpersUI.fadeInComponent(howToPlay, 18, 0.06f, null);
-            Sound.playSFX("assets/clicked.wav");
+            Sound.playSFX("assets/Clicked.wav");
         });
 
         highScoresBtn.addActionListener(e -> {
             parent.switchTo(GameWindow.CARD_HIGHSCORES);
             JComponent highScores = parent.getScreen(GameWindow.CARD_HIGHSCORES);
             HelpersUI.fadeInComponent(highScores, 18, 0.06f, null);
-            Sound.playSFX("assets/clicked.wav");
+            Sound.playSFX("assets/Clicked.wav");
         });
 
         settingsBtn.addActionListener(e -> {
             parent.switchTo(GameWindow.CARD_SETTINGS);
-            Sound.playSFX("assets/clicked.wav");
+            Sound.playSFX("assets/Clicked.wav");
         });
 
         backBtn.addActionListener(e -> {
             parent.switchTo(GameWindow.CARD_MAINMENU);
             JComponent main = parent.getScreen(GameWindow.CARD_MAINMENU);
             HelpersUI.fadeInComponent(main, 18, 0.06f, null);
-            Sound.playSFX("assets/clicked.wav");
+            Sound.playSFX("assets/Clicked.wav");
         });
 
         box.add(howToPlayBtn);
@@ -92,7 +92,7 @@ public class MenuOptionsPanel extends JPanel {
 
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
 
-        ImageIcon rawIcon = new ImageIcon(imagePath);
+        ImageIcon rawIcon = new ImageIcon(utils.AssetPath.path(imagePath));
 
         int newWidth = (int) (screen.width * 0.20);
         int newHeight = (int) ((double) rawIcon.getIconHeight() /

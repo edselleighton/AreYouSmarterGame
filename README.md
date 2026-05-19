@@ -1,5 +1,19 @@
-Hello Version3 is default branch kay may prob an "main" nvm
+# Are You Smarter Game
 
-yo adi alternative....
+A simple Java Swing game project.
 
-https://drive.google.com/drive/folders/19SH1jr4Evp7jrJCWinQu48sHONzMgr6U?usp=sharing
+## Run From Source
+
+```powershell
+javac -cp ".;lib/gson-2.13.2.jar" -d out src\main\Game.java src\core\*.java src\player\*.java src\ui\*.java src\utils\*.java
+java -cp "out;lib\gson-2.13.2.jar" main.Game
+```
+
+## Build A Runnable Jar
+
+```powershell
+.\scripts\build-jar.ps1
+java -jar dist\AreYouSmarterGame.jar
+```
+
+The build script copies `assets` and `lib` into `dist`, so the jar can run from the terminal with the copied runtime files beside it.

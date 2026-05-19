@@ -63,7 +63,7 @@ public class QuestionBank{
 
         try {
             // Read JSON file
-            String json = new String(Files.readAllBytes(Paths.get(fileName)));
+            String json = new String(Files.readAllBytes(utils.AssetPath.asPath(fileName)));
 
             // Parse with GSON
             Gson gson = new Gson();

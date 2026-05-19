@@ -79,7 +79,7 @@ public class GameWindow extends JFrame {
     }
     private void loadCustomFont() {
         try {
-            customFont = Font.createFont(Font.TRUETYPE_FONT, new File("assets/Pixelette Regular.ttf"))
+            customFont = Font.createFont(Font.TRUETYPE_FONT, utils.AssetPath.file("assets/Pixelette Regular.ttf"))
                                   .deriveFont(12f);
             GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
             ge.registerFont(customFont);

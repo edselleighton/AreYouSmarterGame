@@ -230,7 +230,7 @@ public class HelpersUI {
             public void mouseEntered(java.awt.event.MouseEvent e) {
 
                 hoverTimer = new Timer(400, ev -> {
-                    Utils.Sound.playSFX(soundPath);
+                    utils.Sound.playSFX(soundPath);
                     hoverTimer.stop();
                 });
 
@@ -248,4 +248,3 @@ public class HelpersUI {
         });
     }
 }
-

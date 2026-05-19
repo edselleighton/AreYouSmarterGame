@@ -1,6 +1,6 @@
 package ui;
 
-import Utils.Sound;
+import utils.Sound;
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
@@ -26,13 +26,13 @@ public class MainMenuPanel extends JPanel {
 
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
 
-        ImageIcon bgIc = new ImageIcon(BACKGROUND);
+        ImageIcon bgIc = new ImageIcon(utils.AssetPath.path(BACKGROUND));
         if (bgIc.getIconWidth() > 0)
             bgImage = bgIc.getImage().getScaledInstance(
                     screen.width, screen.height, Image.SCALE_SMOOTH
             );
 
-        ImageIcon cloudIc = new ImageIcon(CLOUD);
+        ImageIcon cloudIc = new ImageIcon(utils.AssetPath.path(CLOUD));
         if (cloudIc.getIconWidth() > 0) {
             int cloudWidth = (int) (screen.width * 0.30);
             int cloudHeight = (int) ((double) cloudIc.getIconHeight() /
@@ -115,7 +115,7 @@ public class MainMenuPanel extends JPanel {
     private JButton makeImageButton(String imagePath) {
 
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
-        ImageIcon rawIcon = new ImageIcon(imagePath);
+        ImageIcon rawIcon = new ImageIcon(utils.AssetPath.path(imagePath));
 
         int newWidth = (int) (screen.width * 0.20);
         int newHeight = (int) ((double) rawIcon.getIconHeight() /
