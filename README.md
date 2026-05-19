@@ -1,6 +1,14 @@
 # Are You Smarter Game
 
-A simple Java Swing game project.
+A simple Java Swing school-demo game.
+
+## Playable V1 Flow
+
+1. Start from the main menu.
+2. Enter a player name. Blank names use `Player`.
+3. Pick a helper, pick a category, answer questions, and use lifelines.
+4. The result screen saves the final score to `assets/highscores.json`.
+5. High scores show the top 10 saved scores.
 
 ## Run From Source
 

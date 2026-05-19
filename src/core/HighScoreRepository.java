@@ -1,18 +1,23 @@
 package core;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.util.*;
-
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
+import java.io.IOException;
+import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
-
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import player.Player;
 
 public class HighScoreRepository {
+    private static final String FILE_NAME = "assets/highscores.json";
+    private static final int MAX_SCORES = 10;
+
+    private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
     private List<ScoreEntry> highscores;
 
     public HighScoreRepository(){
@@ -20,59 +25,55 @@ public class HighScoreRepository {
         loadHighScores();
     }
 
-    public void loadHighScores(){
-        highscores = getHighscores();
-    }
+    public void loadHighScores(){ highscores = readHighscores(); }
 
     public void addHighScore(Player player){
+        if (player == null) return;
         highscores.add(new ScoreEntry(player));
-        highscores.sort(Comparator.comparingInt(ScoreEntry::getScore).reversed());
+        sortAndTrim();
+        saveHighScores();
     }
 
     public void saveHighScores(){
-        Gson gson = new Gson();
-        gson.toJson(highscores);
+        Path path = utils.AssetPath.asPath(FILE_NAME);
+        try {
+            Path parent = path.getParent();
+            if (parent != null) Files.createDirectories(parent);
+            Files.write(path, gson.toJson(highscores).getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new RuntimeException("Could not save high scores", e);
+        }
     }
 
     public List<ScoreEntry> getHighscores(){
-        String fileName = "assets/highscores.json";
-        List<ScoreEntry> hs = new ArrayList<ScoreEntry>();
-
-        Path path = utils.AssetPath.asPath(fileName);
-        try {
-            if(!Files.exists(path)){
-            Files.write(path, "[]".getBytes());
-        }    
-        } catch (Exception e) {
-            System.err.println("Could Not Create File");
-        }
-                
-
-        try {
-            String json = new String(Files.readAllBytes(utils.AssetPath.asPath(fileName)));
-
-            Gson gson = new Gson();
-            List<ScoreItem> highScoreJson = gson.fromJson(
-                    json,
-                    new TypeToken<List<ScoreItem>>() {}.getType()
-            );
-
-            List<ScoreEntry> scoreEntrys = new ArrayList<>();
-
-            for(ScoreItem item : highScoreJson){
-                int score = item.getScore();
-                String name = item.getName();
-                ScoreEntry se = new ScoreEntry(name,score);
-                scoreEntrys.add(se);
-            }
-
-            scoreEntrys.sort(Comparator.comparingInt(ScoreEntry::getScore).reversed());
-            hs = scoreEntrys;
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
-        return hs;
+        loadHighScores();
+        return new ArrayList<>(highscores);
     }
 
+    private List<ScoreEntry> readHighscores(){
+        Path path = utils.AssetPath.asPath(FILE_NAME);
+        try {
+            if (!Files.exists(path)){
+                Path parent = path.getParent();
+                if (parent != null) Files.createDirectories(parent);
+                Files.write(path, "[]".getBytes(StandardCharsets.UTF_8));
+            }
+            String json = new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+            Type type = new TypeToken<List<ScoreEntry>>() {}.getType();
+            List<ScoreEntry> loaded = gson.fromJson(json, type);
+            if (loaded == null) loaded = new ArrayList<>();
+            highscores = loaded;
+            sortAndTrim();
+            return new ArrayList<>(highscores);
+        } catch (IOException e) {
+            throw new RuntimeException("Could not load high scores", e);
+        }
+    }
+
+    private void sortAndTrim(){
+        highscores.sort(Comparator.comparingInt(ScoreEntry::getScore).reversed());
+        if (highscores.size() > MAX_SCORES) {
+            highscores = new ArrayList<>(highscores.subList(0, MAX_SCORES));
+        }
+    }
 }
