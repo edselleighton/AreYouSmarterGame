@@ -1,55 +1,45 @@
 package utils;
 
-import java.io.File;
 import javax.sound.sampled.*;
 
 public class Sound {
+    public static final String MENU_BGM = "assets/BgMusic.wav";
+    public static final String GAME_BGM = "assets/GameBg.wav";
 
     private static Clip bgmClip;
+    private static String currentBgmPath = "";
 
-    public static boolean isMenuMusicPlaying = false;
-    public static boolean comingFromGame = false;
-
-    public static float MenusVolume = -25.0f;  // default menu BGM volume (dB)
-    public static float SFXVolume   = -5.0f;   // default SFX volume (dB)
-
-    // Save menu music position
+    public static float MenusVolume = -25.0f;
+    public static float SFXVolume = -5.0f;
     public static long menuMusicPosition = 0;
 
-    // Getter so SettingPanel can access the clip safely
     public static Clip getBGMClip() {
         return bgmClip;
     }
 
-
-    /** ---------------------------
-     *  PLAY SOUND EFFECT
-     *  --------------------------- */
     public static void playSFX(String path) {
         try {
             AudioInputStream audio = AudioSystem.getAudioInputStream(AssetPath.file(path));
             Clip clip = AudioSystem.getClip();
             clip.open(audio);
-
-            try {
-                FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-                gain.setValue(SFXVolume);
-            } catch (Exception ignore) {}
-
+            applyGain(clip, SFXVolume);
             clip.start();
-
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
+    public static void playMenuBGM() {
+        playBGM(MENU_BGM);
+    }
 
-    /** ---------------------------
-     *  PLAY BGM (MENU OR GAME)
-     *  --------------------------- */
+    public static void playGameBGM() {
+        playBGM(GAME_BGM);
+    }
+
     public static void playBGM(String path) {
-
-        if (isMenuMusicPlaying) {
+        if (bgmClip != null && bgmClip.isRunning() && path.equals(currentBgmPath)) {
+            applyCurrentBGMVolume();
             return;
         }
 
@@ -59,70 +49,84 @@ public class Sound {
             AudioInputStream audio = AudioSystem.getAudioInputStream(AssetPath.file(path));
             bgmClip = AudioSystem.getClip();
             bgmClip.open(audio);
+            currentBgmPath = path;
+            applyCurrentBGMVolume();
 
-            try {
-                FloatControl gain = (FloatControl) bgmClip.getControl(FloatControl.Type.MASTER_GAIN);
-                gain.setValue(MenusVolume);
-            } catch (Exception ignore) {}
-
-            // Resume menu music
-            if (path.contains("BgMusic") && menuMusicPosition > 0) {
+            if (MENU_BGM.equals(path) && menuMusicPosition > 0) {
                 bgmClip.setMicrosecondPosition(menuMusicPosition);
-            } else {
+            } else if (!MENU_BGM.equals(path)) {
                 menuMusicPosition = 0;
             }
 
             bgmClip.loop(Clip.LOOP_CONTINUOUSLY);
             bgmClip.start();
-
-            isMenuMusicPlaying = true;
-
         } catch (Exception e) {
+            currentBgmPath = "";
             e.printStackTrace();
         }
     }
 
+    public static void setBGMVolumeDb(float volumeDb) {
+        MenusVolume = volumeDb;
+        applyCurrentBGMVolume();
+    }
 
-    /** Stop BGM but keep saved menu position */
+    public static void setSFXVolumeDb(float volumeDb) {
+        SFXVolume = volumeDb;
+    }
+
+    public static void setBGMVolume(int volumePercent) {
+        setBGMVolumeDb(percentToDb(volumePercent));
+    }
+
     public static void stopOnly() {
         if (bgmClip != null) {
             try {
-                menuMusicPosition = bgmClip.getMicrosecondPosition();
+                if (MENU_BGM.equals(currentBgmPath)) {
+                    menuMusicPosition = bgmClip.getMicrosecondPosition();
+                }
             } catch (Exception ignore) {}
 
-            if (bgmClip.isRunning())
+            if (bgmClip.isRunning()) {
                 bgmClip.stop();
+            }
+            bgmClip.close();
         }
-
-        isMenuMusicPlaying = false;
+        bgmClip = null;
+        currentBgmPath = "";
     }
 
-
-    /** Completely stop BGM and reset */
     public static void stopBGM() {
-        if (bgmClip != null && bgmClip.isRunning())
-            bgmClip.stop();
-
+        if (bgmClip != null) {
+            if (bgmClip.isRunning()) {
+                bgmClip.stop();
+            }
+            bgmClip.close();
+        }
+        bgmClip = null;
+        currentBgmPath = "";
         menuMusicPosition = 0;
-        isMenuMusicPlaying = false;
     }
 
-
-    /** Adjust BGM volume by percent (unused but safe to keep) */
-    public static void setBGMVolume(int volumePercent) {
-        if (bgmClip == null) return;
-
-        try {
-            FloatControl gain = (FloatControl) bgmClip.getControl(FloatControl.Type.MASTER_GAIN);
-
-            float min = gain.getMinimum();
-            float max = gain.getMaximum();
-
-            float value = min + (max - min) * (volumePercent / 100f);
-            gain.setValue(value);
-
-        } catch (Exception e) {
-            e.printStackTrace();
+    private static void applyCurrentBGMVolume() {
+        if (bgmClip != null) {
+            applyGain(bgmClip, MenusVolume);
         }
+    }
+
+    private static void applyGain(Clip clip, float requestedDb) {
+        try {
+            FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+            float clampedDb = Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), requestedDb));
+            gain.setValue(clampedDb);
+        } catch (Exception ignore) {}
+    }
+
+    private static float percentToDb(int volumePercent) {
+        int safePercent = Math.max(0, Math.min(100, volumePercent));
+        if (safePercent == 0) {
+            return -80f;
+        }
+        return -45f + (safePercent * 0.45f);
     }
 }

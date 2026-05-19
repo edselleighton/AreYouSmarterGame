@@ -46,7 +46,6 @@ public class GameScreenPanel extends JPanel {
     }
 
     public void backToMenu(){
-        Sound.comingFromGame = true;
         parent.switchTo(GameWindow.CARD_MAINMENU);
     }
 
@@ -89,7 +88,6 @@ public class GameScreenPanel extends JPanel {
     }
 
     private void showResult(String outcome) {
-        Sound.comingFromGame = true;
         parent.showGameResult(gameModel, outcome);
     }
 

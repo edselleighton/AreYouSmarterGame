@@ -2,8 +2,6 @@ package ui;
 
 import utils.Sound;
 import java.awt.*;
-import javax.sound.sampled.Clip;
-import javax.sound.sampled.FloatControl;
 import javax.swing.*;
 
 public class SettingPanel extends JPanel {
@@ -48,16 +46,7 @@ public class SettingPanel extends JPanel {
         // -------------------------------------------
         musicSlider.addChangeListener(e -> {
             int tick = musicSlider.getValue();
-            Sound.MenusVolume = mapBGMdB(tick);
-
-            Clip clip = Sound.getBGMClip();
-            if (clip != null) {
-                try {
-                    FloatControl gain =
-                        (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-                    gain.setValue(Sound.MenusVolume);
-                } catch (Exception ignore) {}
-            }
+            Sound.setBGMVolumeDb(mapBGMdB(tick));
         });
 
         // -------------------------------------------
@@ -65,9 +54,10 @@ public class SettingPanel extends JPanel {
         // -------------------------------------------
         sfxSlider.addChangeListener(e -> {
             int tick = sfxSlider.getValue();
-            Sound.SFXVolume = mapSFXdB(tick);
-
-            Sound.playSFX("assets/Hover.wav"); // preview
+            Sound.setSFXVolumeDb(mapSFXdB(tick));
+            if (!sfxSlider.getValueIsAdjusting()) {
+                Sound.playSFX("assets/Hover.wav"); // preview
+            }
         });
 
         // Layout rows

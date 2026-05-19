@@ -3,7 +3,7 @@ package ui;
 import utils.Sound;
 import java.awt.*;
 import java.awt.event.*;
-import javax.swing.*;  
+import javax.swing.*;
 
 public class SplashScreenPanel extends JPanel {
 
@@ -33,7 +33,7 @@ public class SplashScreenPanel extends JPanel {
 
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
 
-        Sound.playBGM("assets/BgMusic.wav");  
+        Sound.playMenuBGM();
 
         JLayeredPane layeredPane = new JLayeredPane();
         layeredPane.setPreferredSize(screen);
@@ -127,7 +127,7 @@ public class SplashScreenPanel extends JPanel {
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
-                Sound.playSFX("assets/Clicked.wav"); 
+                Sound.playSFX("assets/Clicked.wav");
                 proceed();
             }
         });
@@ -136,7 +136,7 @@ public class SplashScreenPanel extends JPanel {
         addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
-                Sound.playSFX("assets/Clicked.wav"); 
+                Sound.playSFX("assets/Clicked.wav");
                 proceed();
             }
         });

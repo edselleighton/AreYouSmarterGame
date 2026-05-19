@@ -66,6 +66,14 @@ public class GameWindow extends JFrame {
         if (CARD_HIGHSCORES.equals(name)) {
             ((HighScorePanel) getScreen(CARD_HIGHSCORES)).refreshScores();
         }
+
+        if (CARD_GAME.equals(name)) {
+            Sound.playGameBGM();
+            Sound.setBGMVolume(80);
+        } else {
+            Sound.playMenuBGM();
+        }
+
         layout.show(mainPanel, name);
     }
 
@@ -74,10 +82,6 @@ public class GameWindow extends JFrame {
     public void startGameWithPlayer(String playerName) {
         GameScreenPanel game = (GameScreenPanel) getScreen(CARD_GAME);
         game.startNewGame(playerName);
-        Sound.stopBGM();
-        Sound.isMenuMusicPlaying = false;
-        Sound.playBGM("assets/GameBg.wav");
-        Sound.setBGMVolume(80);
         switchTo(CARD_GAME);
         HelpersUI.fadeInComponent(game, 18, 0.06f, null);
     }

@@ -47,7 +47,6 @@ public class ResultScreen extends JPanel {
         });
         menu.addActionListener(e -> {
             Sound.playSFX("assets/Clicked.wav");
-            Sound.comingFromGame = true;
             parent.switchTo(GameWindow.CARD_MAINMENU);
         });
         highScores.addActionListener(e -> {

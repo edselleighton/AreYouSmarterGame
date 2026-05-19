@@ -2,7 +2,6 @@ package ui;
 
 import utils.Sound;
 import java.awt.*;
-import java.awt.event.*;
 import javax.swing.*;
 
 public class MainMenuPanel extends JPanel {
@@ -66,16 +65,6 @@ public class MainMenuPanel extends JPanel {
         menuBox.add(exitBtn);
         add(menuBox);
 
-        addComponentListener(new ComponentAdapter() {
-            @Override
-            public void componentShown(ComponentEvent e) {
-                if (!Sound.comingFromGame) return;
-                Sound.comingFromGame = false;
-                Sound.stopBGM();
-                Sound.isMenuMusicPlaying = false;
-                Sound.playBGM("assets/BgMusic.wav");
-            }
-        });
     }
 
     private JButton makeImageButton(String imagePath) {
