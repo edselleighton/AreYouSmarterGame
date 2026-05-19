@@ -8,32 +8,44 @@ import javax.swing.border.Border;
 public class QuestionPanel extends JPanel{
     private static final String BACKGROUND = "assets/splash.png";
     private static final String YELLOW_BUTTON = "assets/questionButton.png";
-    private GameScreenPanel parent;
+
+    private final GameScreenPanel parent;
     private Image bgImage;
     private JButton[] choiceButtons;
     private JButton[] selectionButtons;
+    private JPanel choiceButtonGrid;
     private int selectedIndex = -1;
     private JTextArea questionTextArea;
     private JLabel statusLabel;
-    private Border originalBorder;
+    private Border normalBorder;
+    private Border selectedBorder;
+    private Border suggestionBorder;
+    private int answerTextWidth;
 
     public QuestionPanel(GameScreenPanel parent){
         this.parent = parent;
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
+        answerTextWidth = Math.max(240, (int) (screen.width * 0.30));
+
         ImageIcon bgIc = new ImageIcon(utils.AssetPath.path(BACKGROUND));
-        if (bgIc.getIconWidth() > 0) bgImage = bgIc.getImage().getScaledInstance(screen.width, screen.height, Image.SCALE_SMOOTH);
-        setLayout(new BorderLayout(20, 20));
+        if (bgIc.getIconWidth() > 0) {
+            bgImage = bgIc.getImage().getScaledInstance(screen.width, screen.height, Image.SCALE_SMOOTH);
+        }
+
+        setLayout(new BorderLayout(0, 16));
         setOpaque(false);
-        setBorder(BorderFactory.createEmptyBorder(40, 60, 40, 60));
+        setBorder(BorderFactory.createEmptyBorder(56, 76, 36, 76));
+
+        normalBorder = BorderFactory.createLineBorder(new Color(255, 236, 96), 3);
+        selectedBorder = BorderFactory.createLineBorder(Color.WHITE, 5);
+        suggestionBorder = BorderFactory.createLineBorder(new Color(86, 255, 144), 5);
 
         choiceButtons = new JButton[4];
         for (int i = 0; i < choiceButtons.length; i++) {
             final int index = i;
-            choiceButtons[i] = new JButton();
-            choiceButtons[i].setFont(GameWindow.customFont.deriveFont(18f));
+            choiceButtons[i] = makeAnswerButton();
             choiceButtons[i].addActionListener(e -> selectAnswer(index));
         }
-        originalBorder = choiceButtons[0].getBorder();
 
         selectionButtons = new JButton[5];
         selectionButtons[0] = makeImageButton(YELLOW_BUTTON, "Peek");
@@ -43,34 +55,46 @@ public class QuestionPanel extends JPanel{
         selectionButtons[4] = makeImageButton(YELLOW_BUTTON, "Drop Out");
 
         questionTextArea = new JTextArea();
-        questionTextArea.setFont(GameWindow.customFont.deriveFont(24f));
+        questionTextArea.setFont(GameWindow.customFont.deriveFont(22f));
         questionTextArea.setLineWrap(true);
         questionTextArea.setWrapStyleWord(true);
         questionTextArea.setEditable(false);
         questionTextArea.setOpaque(false);
         questionTextArea.setForeground(Color.WHITE);
-        questionTextArea.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        questionTextArea.setBorder(BorderFactory.createEmptyBorder(0, 24, 8, 24));
+        questionTextArea.setPreferredSize(new Dimension((int) (screen.width * 0.86), 112));
 
         statusLabel = new JLabel(" ");
-        statusLabel.setFont(GameWindow.customFont.deriveFont(18f));
+        statusLabel.setFont(GameWindow.customFont.deriveFont(17f));
         statusLabel.setForeground(Color.WHITE);
         statusLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        statusLabel.setPreferredSize(new Dimension((int) (screen.width * 0.86), 34));
 
-        JPanel choiceButtonGrid = new JPanel(new GridLayout(2, 2, 12, 12));
+        choiceButtonGrid = new JPanel(new GridLayout(2, 2, 14, 14));
         choiceButtonGrid.setOpaque(false);
-        for (JButton button : choiceButtons) choiceButtonGrid.add(button);
+        choiceButtonGrid.setPreferredSize(new Dimension((int) (screen.width * 0.86), (int) (screen.height * 0.34)));
 
-        JPanel center = new JPanel(new BorderLayout(12, 12));
-        center.setOpaque(false);
-        center.add(questionTextArea, BorderLayout.NORTH);
-        center.add(choiceButtonGrid, BorderLayout.CENTER);
-        center.add(statusLabel, BorderLayout.SOUTH);
+        JPanel content = new JPanel(new GridBagLayout());
+        content.setOpaque(false);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        content.add(questionTextArea, gbc);
+        gbc.gridy++;
+        gbc.fill = GridBagConstraints.NONE;
+        content.add(choiceButtonGrid, gbc);
+        gbc.gridy++;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        content.add(statusLabel, gbc);
 
-        JPanel bottom = new JPanel();
+        JPanel bottom = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
         bottom.setOpaque(false);
-        for (JButton button : selectionButtons) bottom.add(button);
+        for (JButton button : selectionButtons) {
+            bottom.add(button);
+        }
 
-        add(center, BorderLayout.CENTER);
+        add(content, BorderLayout.CENTER);
         add(bottom, BorderLayout.SOUTH);
         initializeButtonListeners();
     }
@@ -83,22 +107,34 @@ public class QuestionPanel extends JPanel{
             questionTextArea.setText("No question loaded.");
             return;
         }
+
         questionTextArea.setText("Question " + parent.getModel().getQuestionNumber() + ": " + questionDetails.getQuestionText());
         String[] questionOptions = questionDetails.getOptions();
+        choiceButtonGrid.removeAll();
+        choiceButtonGrid.setLayout(new GridLayout(questionOptions.length == 2 ? 1 : 2, 2, 14, 14));
+
         for (JButton button : choiceButtons) {
-            button.setVisible(false);
             button.setEnabled(false);
             button.setText("");
+            button.setBorder(normalBorder);
         }
+
         for (int i = 0; i < questionOptions.length && i < choiceButtons.length; i++) {
-            choiceButtons[i].setText(questionOptions[i]);
-            choiceButtons[i].setVisible(true);
+            choiceButtons[i].setText(toHtml(questionOptions[i]));
             choiceButtons[i].setEnabled(true);
+            choiceButtonGrid.add(choiceButtons[i]);
         }
+
+        choiceButtonGrid.revalidate();
+        choiceButtonGrid.repaint();
         statusLabel.setText("Choose an answer, then lock it in.");
     }
 
-    public void clearStatus(){ if (statusLabel != null) statusLabel.setText(" "); }
+    public void clearStatus(){
+        if (statusLabel != null) {
+            statusLabel.setText(" ");
+        }
+    }
 
     private void initializeSelectionButtons(){
         boolean lifelinesAllowed = parent.getModel().canUseLifeline();
@@ -142,8 +178,11 @@ public class QuestionPanel extends JPanel{
     }
 
     private void showSaveStatus() {
-        if (parent.getModel().isSaveUsed()) statusLabel.setText("Save has already been used.");
-        else statusLabel.setText("Save is ready and will protect one wrong locked answer automatically.");
+        if (parent.getModel().isSaveUsed()) {
+            statusLabel.setText("Save has already been used.");
+        } else {
+            statusLabel.setText("Save is ready and will protect one wrong locked answer automatically.");
+        }
     }
 
     private void lockAnswer() {
@@ -156,16 +195,20 @@ public class QuestionPanel extends JPanel{
     }
 
     private void selectAnswer(int index) {
-        if (index < 0 || index >= choiceButtons.length || !choiceButtons[index].isVisible()) return;
+        if (index < 0 || index >= choiceButtons.length || !choiceButtons[index].isEnabled()) {
+            return;
+        }
         resetBorders();
         selectedIndex = index;
-        choiceButtons[index].setBorder(BorderFactory.createLineBorder(Color.YELLOW, 4));
+        choiceButtons[index].setBorder(selectedBorder);
         choiceButtons[index].repaint();
     }
 
     private void highlightSuggestion(int index) {
-        if (index < 0 || index >= choiceButtons.length || !choiceButtons[index].isVisible()) return;
-        choiceButtons[index].setBorder(BorderFactory.createLineBorder(Color.GREEN, 4));
+        if (index < 0 || index >= choiceButtons.length || !choiceButtons[index].isEnabled()) {
+            return;
+        }
+        choiceButtons[index].setBorder(suggestionBorder);
         choiceButtons[index].repaint();
     }
 
@@ -175,7 +218,22 @@ public class QuestionPanel extends JPanel{
     }
 
     private void resetBorders() {
-        for (JButton button : choiceButtons) button.setBorder(originalBorder);
+        for (JButton button : choiceButtons) {
+            button.setBorder(normalBorder);
+        }
+    }
+
+    private JButton makeAnswerButton() {
+        JButton button = new JButton();
+        button.setFont(GameWindow.customFont.deriveFont(17f));
+        button.setForeground(new Color(35, 28, 54));
+        button.setBackground(new Color(255, 238, 98));
+        button.setBorder(normalBorder);
+        button.setFocusPainted(false);
+        button.setOpaque(true);
+        button.setContentAreaFilled(true);
+        button.setMargin(new Insets(10, 18, 10, 18));
+        return button;
     }
 
     private JButton makeImageButton(String imagePath, String name) {
@@ -189,7 +247,7 @@ public class QuestionPanel extends JPanel{
         btn.setContentAreaFilled(false);
         btn.setFocusPainted(false);
         btn.setOpaque(false);
-        btn.setFont((GameWindow.customFont).deriveFont(15f));
+        btn.setFont(GameWindow.customFont.deriveFont(15f));
         btn.setHorizontalTextPosition(JButton.CENTER);
         btn.setVerticalTextPosition(JButton.CENTER);
         btn.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -197,9 +255,23 @@ public class QuestionPanel extends JPanel{
         return btn;
     }
 
+    private String toHtml(String text) {
+        return "<html><div style='text-align:center;width:" + answerTextWidth + "px;'>" + escapeHtml(text) + "</div></html>";
+    }
+
+    private String escapeHtml(String text) {
+        return text.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
+    }
+
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        if (bgImage != null) g.drawImage(bgImage, 0, 0, getWidth(), getHeight(), this);
+        if (bgImage != null) {
+            g.drawImage(bgImage, 0, 0, getWidth(), getHeight(), this);
+        }
     }
 }

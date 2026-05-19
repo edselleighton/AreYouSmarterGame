@@ -11,3 +11,6 @@
 *~
 *.tmp
 .LCK*
+
+# Runtime data
+/assets/highscores.json
