@@ -1,9 +1,7 @@
 // Stores questions by category
 package core;
 
-import java.io.FileReader;
-import java.lang.classfile.instruction.DiscontinuedInstruction.JsrInstruction;
-import java.util.HashMap;
+import Utils.FileHandler;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -12,54 +10,46 @@ import java.util.Set;
 
 
 public class QuestionBank{
-    private Map<Category, List<Question>> questionsByCategory;
-    private Set<Question> askedQuestions;
+    private static final String QUESTION_FILE = "assets/questions.json";
+
+    private final Map<Category, List<Question>> questionsByCategory;
+    private final Set<Question> askedQuestions = new HashSet<>();
+    private final Random random = new Random();
 
     public QuestionBank(){
-        questionsByCategory = new HashMap<>();
-        askedQuestions = new HashSet<>();
-        loadQuestions();
+        questionsByCategory = FileHandler.loadQuestionsFromFile(QUESTION_FILE);
     }
 
     public Question getQuestion(Category category){
-        List<Question> questions = questionsByCategory.get(category);
-        List<Question> availableQuestions = questions.stream()
-            .filter(q -> !askedQuestions.contains(q))
-            .toList();
-        if(!availableQuestions.isEmpty()){
-            throw new IllegalStateException("No more questions available in this category");
-        }
-
-        Question selected = availableQuestions.get(new Random().nextInt(availableQuestions.size()));
-        askedQuestions.add(selected);
-        return selected; // No more questions available in this category
+        return draw(getAvailable(category));
     }
 
     public Question getFinalQuestion(){
-        List<Question> allQuestions = questionsByCategory.values().stream()
-            .flatMap(List::stream)
+        return draw(questionsByCategory.keySet().stream()
+            .flatMap(category -> getAvailable(category).stream())
+            .toList());
+    }
+
+    public List<Question> getAvailable(Category category){
+        return questionsByCategory.get(category).stream()
             .filter(q -> !askedQuestions.contains(q))
             .toList();
-        if(allQuestions.isEmpty()){
+    }
+
+    public Set<Category> getCategories(){
+        return questionsByCategory.keySet();
+    }
+
+    public Question draw(List<Question> questions){
+        if(questions.isEmpty()){
             throw new IllegalStateException("No more questions available");
         }
-
-        Question selected = allQuestions.get(new Random().nextInt(allQuestions.size()));
+        Question selected = questions.get(random.nextInt(questions.size()));
         askedQuestions.add(selected);
         return selected;
     }
 
     public void reset(){
         askedQuestions.clear();
-    }
-
-    private void loadQuestions(){ //Load Questions from JSON file
-        // Implementation to load questions from a JSON file into questionsByCategory map
-        // This is a placeholder for actual loading logic
-
-        String fileName = "questions.json";
-//        try ( JsonReader reader = Json.createReader(new FileReader(fileName)) ){
-//            
-//       }
     }
 }

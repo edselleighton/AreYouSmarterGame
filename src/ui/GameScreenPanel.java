@@ -1,12 +1,18 @@
 package ui;
 
 import Utils.Sound;
+import core.Category;
+import core.GameLogic;
 import java.awt.*;
+import java.util.EnumMap;
+import java.util.Map;
 import javax.swing.*;
 
 public class GameScreenPanel extends JPanel {
 
     private final GameWindow parent;
+    private final GameLogic logic;
+    private final Map<Category, JButton> subjectButtons = new EnumMap<>(Category.class);
 
     private static final String BACKGROUND = "assets/ChooseSub_BG.png";
 
@@ -21,8 +27,9 @@ public class GameScreenPanel extends JPanel {
     private Image bgImage;
     private Image charlieImage;
 
-    public GameScreenPanel(GameWindow parent) {
+    public GameScreenPanel(GameWindow parent, GameLogic logic) {
         this.parent = parent;
+        this.logic = logic;
 
         setOpaque(false);
         setLayout(new BorderLayout());
@@ -54,13 +61,22 @@ public class GameScreenPanel extends JPanel {
         centerPanel.setOpaque(false);
         centerPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20)); 
 
-        centerPanel.add(makeLargeButton(BTN_HISTORY, "HISTORY"));
-        centerPanel.add(makeLargeButton(BTN_GUESS, "GUESS"));
-        centerPanel.add(makeLargeButton(BTN_TRUEFALSE, "TRUEFALSE"));
-        centerPanel.add(makeLargeButton(BTN_SNIPPETS, "SNIPPETS"));
+        centerPanel.add(makeLargeButton(BTN_HISTORY, Category.HISTORY));
+        centerPanel.add(makeLargeButton(BTN_GUESS, Category.GUESS_THE_PARADIGM));
+        centerPanel.add(makeLargeButton(BTN_TRUEFALSE, Category.TRUE_OR_FALSE));
+        centerPanel.add(makeLargeButton(BTN_SNIPPETS, Category.CODE_SNIPPETS));
 
         // Add centerPanel into the middleContainer
         middleContainer.add(centerPanel);
+
+        // Plain text button until Random Choice has its own artwork
+        JButton randomBtn = new JButton("RANDOM CHOICE");
+        randomBtn.setFont(new Font(Font.MONOSPACED, Font.BOLD, 26));
+        randomBtn.setFocusPainted(false);
+        addSubjectAction(randomBtn, Category.RANDOM_CHOICE);
+        GridBagConstraints below = new GridBagConstraints();
+        below.gridy = 1;
+        middleContainer.add(randomBtn, below);
 
         // Add middleContainer to the screen CENTER
         add(middleContainer, BorderLayout.CENTER);
@@ -89,7 +105,7 @@ public class GameScreenPanel extends JPanel {
         add(bottom, BorderLayout.SOUTH);
     }
 
-    private JButton makeLargeButton(String path, String actionName) {
+    private JButton makeLargeButton(String path, Category category) {
         ImageIcon icon = new ImageIcon(path);
         Image scaled = icon.getImage().getScaledInstance(
                 (int)(icon.getIconWidth() * 1.4),
@@ -103,12 +119,24 @@ public class GameScreenPanel extends JPanel {
 
         HelpersUI.addLightenOnHover(btn, 1.25f);
 
-        btn.addActionListener(e -> {
-            Sound.playSFX("assets/Clicked.wav");
-            System.out.println("Pressed: " + actionName);
-        });
+        addSubjectAction(btn, category);
 
         return btn;
+    }
+
+    private void addSubjectAction(JButton btn, Category category) {
+        subjectButtons.put(category, btn);
+        btn.addActionListener(e -> {
+            Sound.playSFX("assets/Clicked.wav");
+            logic.startQuestion(category);
+            parent.showQuestion();
+        });
+    }
+
+    // Grey out subjects that have been used up
+    public void refresh() {
+        subjectButtons.forEach((category, btn) -> btn.setEnabled(logic.canUseCategory(category)));
+        repaint();
     }
 
     private JButton makeSmallButton(String path, String actionName) {
@@ -138,6 +166,13 @@ public class GameScreenPanel extends JPanel {
 
         if (bgImage != null)
             g.drawImage(bgImage, 0, 0, getWidth(), getHeight(), this);
+
+        // Run status, inside the blue title bar of the background art
+        g.setColor(Color.WHITE);
+        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, getHeight() / 32));
+        g.drawString(String.format("Question %d of %d   Winnings: %,d",
+                logic.getQuestionNumber(), GameLogic.TOTAL_QUESTIONS, logic.getTotalWinnings()),
+                (int) (getWidth() * 0.16), (int) (getHeight() * 0.13));
 
         if (charlieImage != null) {
             int w = charlieImage.getWidth(null);

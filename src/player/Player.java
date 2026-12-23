@@ -29,6 +29,9 @@ public class Player {
     public void addWinnings(int amount) {
         this.winnings += amount;
     }
+    public void setWinnings(int winnings) {
+        this.winnings = winnings;
+    }
     public Peek getPeekLifeline() {
         return peekLifeline;
     }

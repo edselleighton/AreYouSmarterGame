@@ -45,6 +45,10 @@ public class Question {
         return options;
     }
 
+    public int getCorrectIndex() {
+        return correctIndex;
+    }
+
     public String getCorrectAnswer() {
         return correctAnswer;
     }
