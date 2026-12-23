@@ -4,12 +4,23 @@ package ui;
 import Utils.Sound;
 import core.GameLogic;
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 import javax.swing.*;
 
 public class ResultScreen extends ArtPanel {
 
+    private static final String HILLS = "assets/hills_background.png";
+    private static final String STORM = "assets/storm_background.png";
+    private static final Color RAIN = new Color(138, 120, 250);
+    private static final Color LIGHTNING = new Color(248, 225, 22);
+
     private final GameWindow parent;
     private final GameLogic logic;
+
+    private final List<Picture> classmates = new ArrayList<>();
+    private Picture trophy; // null unless the player won
 
     public ResultScreen(GameWindow parent, GameLogic logic) {
         this.parent = parent;
@@ -17,24 +28,27 @@ public class ResultScreen extends ArtPanel {
     }
 
     public void refresh() {
+        classmates.clear();
+        trophy = null;
+
         if (logic.isWon()) {
-            clearScreen("assets/win_background.png");
+            clearScreen(HILLS);
             addPicture("assets/lettering_you_win.png", 564, 70, 792, 162);
-            addCharacter("assets/classmate_cat.png", 170, 1040);
-            addCharacter("assets/classmate_frog.png", 450, 1040);
-            addCharacter("assets/classmate_bunny.png", 1470, 1040);
-            addCharacter("assets/classmate_duck.png", 1750, 1040);
-            addCharacter("assets/trophy.png", 960, 750);
+            classmates.add(addClassmate("cat", 170, 1040));
+            classmates.add(addClassmate("frog", 450, 1040));
+            classmates.add(addClassmate("bunny", 1470, 1040));
+            classmates.add(addClassmate("duck", 1750, 1040));
+            trophy = addPicture("assets/trophy.png", 824, 510, 272, 240);
         } else if (logic.hasWalkedAway()) {
-            clearScreen("assets/walk_away_background.png");
+            clearScreen(HILLS);
             addPicture("assets/lettering_you_walked_away.png", 248, 70, 1424, 144);
-            addCharacter("assets/classmate_bunny.png", 300, 1040);
-            addCharacter("assets/classmate_cat.png", 1470, 1040);
+            classmates.add(addClassmate("bunny", 300, 1040));
+            classmates.add(addClassmate("cat", 1470, 1040));
         } else {
-            clearScreen("assets/lose_background.png");
+            clearScreen(STORM);
             addPicture("assets/lettering_game_over.png", 474, 70, 972, 162);
-            addCharacter("assets/classmate_frog.png", 300, 1040);
-            addCharacter("assets/classmate_panda.png", 1470, 1040);
+            classmates.add(addClassmate("frog", 300, 1040));
+            classmates.add(addClassmate("panda", 1470, 1040));
         }
 
         addPicture("assets/winnings_plaque.png", 520, 290, 880, 192);
@@ -50,5 +64,48 @@ public class ResultScreen extends ArtPanel {
             parent.switchTo(GameWindow.CARD_MAINMENU);
         }), 732, 925, 455, 133, 40);
         refreshScreen();
+    }
+
+    @Override
+    protected void animate(double t) {
+        for (int i = 0; i < classmates.size(); i++) {
+            double turn = t - i * 0.2; // one after the other
+            if (logic.isWon()) {
+                classmates.get(i).dy = turn < 0 ? 0 : hop(turn % 1.2, 64);
+            } else if (logic.hasWalkedAway()) {
+                classmates.get(i).dy = hop(turn - 0.3, 48);
+            }
+        }
+        if (trophy != null) trophy.dy = snap(Math.sin(t * 3) * 12);
+    }
+
+    @Override
+    protected void paintEffects(Graphics2D g, double t) {
+        if (logic.isWon()) {
+            Confetti.fall(g, t);
+        } else if (!logic.hasWalkedAway()) {
+            paintRain(g, t);
+            // A bolt every five seconds
+            if (t % 5 > 1 && t % 5 < 1.25) paintLightning(g);
+        }
+    }
+
+    private static void paintRain(Graphics2D g, double t) {
+        g.setColor(RAIN);
+        Random random = new Random(5);
+        for (int i = 0; i < 150; i++) {
+            int startY = random.nextInt(1080);
+            int speed = 700 + random.nextInt(400);
+            double y = (startY + t * speed) % 1080;
+            double x = random.nextInt(2100) - y * 0.15;
+            g.fillRect(snap(x), snap(y), PIXEL, PIXEL * 2);
+            g.fillRect(snap(x) - PIXEL, snap(y) + PIXEL * 2, PIXEL, PIXEL);
+        }
+    }
+
+    private static void paintLightning(Graphics2D g) {
+        g.setColor(LIGHTNING);
+        int[][] blocks = {{464, 368}, {448, 400}, {464, 432}, {448, 464}, {440, 496}};
+        for (int[] b : blocks) g.fillRect(b[0], b[1], PIXEL * 3, PIXEL * 4);
     }
 }

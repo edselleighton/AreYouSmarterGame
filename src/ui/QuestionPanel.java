@@ -5,6 +5,7 @@ import core.Helper;
 import core.Question;
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.swing.*;
@@ -28,11 +29,11 @@ public class QuestionPanel extends ArtPanel {
     private static final String BADGE_SAVE = "assets/button_save.png";
 
     private static final Map<String, String> CLASSMATES = Map.of(
-            "A", "assets/classmate_cat.png",
-            "B", "assets/classmate_frog.png",
-            "C", "assets/classmate_bunny.png",
-            "D", "assets/classmate_panda.png",
-            "E", "assets/classmate_duck.png");
+            "A", "cat",
+            "B", "frog",
+            "C", "bunny",
+            "D", "panda",
+            "E", "duck");
 
     private static final Color INK = new Color(21, 7, 86);
     private static final Color MESSAGE = new Color(144, 3, 173);
@@ -49,6 +50,13 @@ public class QuestionPanel extends ArtPanel {
     private final List<ArtButton> actions = new ArrayList<>();
     private Picture saveBadge;
 
+    // For the animations
+    private final Map<ArtButton, Classmate> pickable = new HashMap<>();
+    private Classmate helperPicture;  // null on the final question
+    private ArtButton chosen;         // null until the player answers
+    private boolean chosenRight;
+    private double answeredAt;
+
     public QuestionPanel(GameWindow parent, GameLogic logic) {
         this.parent = parent;
         this.logic = logic;
@@ -64,8 +72,17 @@ public class QuestionPanel extends ArtPanel {
         textArea.setForeground(INK);
     }
 
-    public void showHelperPick() {
+    private void startScreen() {
         clearScreen(BACKGROUND);
+        answers.clear();
+        actions.clear();
+        pickable.clear();
+        helperPicture = null;
+        chosen = null;
+    }
+
+    public void showHelperPick() {
+        startScreen();
         addPicture(PICK_WINDOW, 160, 72, 1600, 272);
         updateStatus();
         place(statusLabel, 200, 88, 1330, 96, 32);
@@ -79,8 +96,9 @@ public class QuestionPanel extends ArtPanel {
                 logic.assignNewHelper(helper);
                 parent.nextStep();
             };
-            addCharacter(CLASSMATES.get(helper.getName()), x, 940);
-            place(new ArtButton(BTN_PICK, helper.getName(), pick), x - 120, 950, 240, 104, 48);
+            ArtButton btn = new ArtButton(BTN_PICK, helper.getName(), pick);
+            place(btn, x - 120, 950, 240, 104, 48);
+            pickable.put(btn, addClassmate(CLASSMATES.get(helper.getName()), x, 940));
         }
         refreshScreen();
     }
@@ -89,9 +107,7 @@ public class QuestionPanel extends ArtPanel {
         Question question = logic.getCurrentQuestion();
         boolean lifelines = !logic.isFinalQuestion();
 
-        clearScreen(BACKGROUND);
-        answers.clear();
-        actions.clear();
+        startScreen();
         addPicture(QUESTION_WINDOW, 328, 56, 1264, 528);
         updateStatus();
         place(statusLabel, 368, 72, 1020, 96, 32);
@@ -111,7 +127,7 @@ public class QuestionPanel extends ArtPanel {
         }
 
         if (lifelines) {
-            addCharacter(CLASSMATES.get(logic.getCurrentHelper().getName()), 1764, 1020);
+            helperPicture = addClassmate(CLASSMATES.get(logic.getCurrentHelper().getName()), 1764, 1020);
 
             ArtButton peekBtn = new ArtButton(BTN_PEEK, "", () -> {
                 messageLabel.setText("Classmate " + logic.getCurrentHelper().getName()
@@ -172,11 +188,43 @@ public class QuestionPanel extends ArtPanel {
             else if (i == index) btn.setArt(ANSWER_WRONG);
         }
 
+        chosen = answers.get(index);
+        chosenRight = outcome == GameLogic.Outcome.CORRECT;
+        answeredAt = seconds();
+
         actions.forEach(this::removePlaced);
         actions.clear();
         placeAction(new ArtButton(BTN_NEXT, "", parent::nextStep), 1206, 896, 384, 152);
         statusLabel.setText(String.format("Winnings: %,d", logic.getTotalWinnings()));
         refreshScreen();
+    }
+
+    @Override
+    protected void animate(double t) {
+        // The classmate you point at hops
+        pickable.forEach((btn, classmate) ->
+                classmate.dy = btn.getModel().isRollover() ? hop(t % 0.7, 40) : 0);
+
+        if (chosen == null) return;
+        double since = t - answeredAt;
+        if (chosenRight) {
+            if (helperPicture != null) helperPicture.dy = hop(since, 64) + hop(since - 0.5, 40);
+        } else {
+            int dx = shake(since, 32);
+            nudge(chosen, dx);
+            if (helperPicture != null) helperPicture.dx = dx;
+        }
+    }
+
+    // Confetti bursts out from behind a right answer
+    @Override
+    protected void paintEffects(Graphics2D g, double t) {
+        if (chosen == null || !chosenRight) return;
+        double since = t - answeredAt;
+        if (since > 1.2) return;
+        int column = answers.indexOf(chosen) % 2;
+        int row = answers.indexOf(chosen) / 2;
+        Confetti.burst(g, 640 + column * 640, 664 + row * 124, since);
     }
 
     private void updateStatus() {
