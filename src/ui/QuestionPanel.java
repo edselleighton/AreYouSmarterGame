@@ -1,110 +1,151 @@
 package ui;
 
-import Utils.Sound;
 import core.GameLogic;
 import core.Helper;
 import core.Question;
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import javax.swing.*;
 
-// Plain screen for picking a classmate and answering a question
-public class QuestionPanel extends JPanel {
+// Classroom screen for picking a classmate and answering a question
+public class QuestionPanel extends ArtPanel {
 
-    private static final Color PURPLE = new Color(72, 14, 125);
-    private static final Color CORRECT = new Color(0, 150, 70);
-    private static final Color WRONG = new Color(200, 0, 0);
+    private static final String BACKGROUND = "assets/classroom_background.png";
+    private static final String QUESTION_WINDOW = "assets/question_window.png";
+    private static final String PICK_WINDOW = "assets/pick_window.png";
+
+    private static final String ANSWER = "assets/answer_normal.png";
+    private static final String ANSWER_CORRECT = "assets/answer_correct.png";
+    private static final String ANSWER_WRONG = "assets/answer_wrong.png";
+
+    private static final String BTN_PICK = "assets/button_small.png";
+    private static final String BTN_PEEK = "assets/button_peek.png";
+    private static final String BTN_COPY = "assets/button_copy.png";
+    private static final String BTN_WALK_AWAY = "assets/button_walk_away_amount.png";
+    private static final String BTN_NEXT = "assets/button_next.png";
+    private static final String BADGE_SAVE = "assets/button_save.png";
+
+    private static final Map<String, String> CLASSMATES = Map.of(
+            "A", "assets/classmate_cat.png",
+            "B", "assets/classmate_frog.png",
+            "C", "assets/classmate_bunny.png",
+            "D", "assets/classmate_panda.png",
+            "E", "assets/classmate_duck.png");
+
+    private static final Color INK = new Color(21, 7, 86);
+    private static final Color MESSAGE = new Color(144, 3, 173);
+
+    private static final float USED_UP = 0.35f;
 
     private final GameWindow parent;
     private final GameLogic logic;
 
-    private final JLabel statusLabel = new JLabel(" ", SwingConstants.CENTER);
+    private final JLabel statusLabel = new JLabel();
     private final JTextArea textArea = new JTextArea();
-    private final JLabel messageLabel = new JLabel(" ", SwingConstants.CENTER);
-    private final JPanel choices = new JPanel();
-    private final JPanel actions = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
+    private final JLabel messageLabel = new JLabel();
+    private final List<ArtButton> answers = new ArrayList<>();
+    private final List<ArtButton> actions = new ArrayList<>();
+    private Picture saveBadge;
 
     public QuestionPanel(GameWindow parent, GameLogic logic) {
         this.parent = parent;
         this.logic = logic;
 
-        setBackground(PURPLE);
-        setLayout(new BorderLayout(20, 20));
-        setBorder(BorderFactory.createEmptyBorder(40, 100, 40, 100));
-
-        statusLabel.setFont(font(26));
         statusLabel.setForeground(Color.WHITE);
-        messageLabel.setFont(font(24));
-        messageLabel.setForeground(Color.WHITE);
+        messageLabel.setForeground(MESSAGE);
 
         textArea.setEditable(false);
         textArea.setFocusable(false);
         textArea.setLineWrap(true);
         textArea.setWrapStyleWord(true);
-        textArea.setFont(font(28));
-        textArea.setBackground(Color.LIGHT_GRAY);
-        textArea.setMargin(new Insets(30, 30, 30, 30));
-
-        choices.setOpaque(false);
-        actions.setOpaque(false);
-
-        JPanel bottom = new JPanel(new BorderLayout(10, 10));
-        bottom.setOpaque(false);
-        bottom.add(messageLabel, BorderLayout.NORTH);
-        bottom.add(choices, BorderLayout.CENTER);
-        bottom.add(actions, BorderLayout.SOUTH);
-
-        add(statusLabel, BorderLayout.NORTH);
-        add(textArea, BorderLayout.CENTER);
-        add(bottom, BorderLayout.SOUTH);
+        textArea.setOpaque(false);
+        textArea.setForeground(INK);
     }
 
     public void showHelperPick() {
-        clear("Pick a classmate to help you with the next 2 questions.");
-        choices.setLayout(new GridLayout(1, 0, 15, 15));
+        clearScreen(BACKGROUND);
+        addPicture(PICK_WINDOW, 160, 72, 1600, 272);
+        updateStatus();
+        place(statusLabel, 200, 88, 1330, 96, 32);
+        textArea.setText("Pick a classmate to help you with the next 2 questions.");
+        place(textArea, 296, 236, 1400, 72, 38);
+
         for (Helper helper : logic.getHelpers()) {
-            choices.add(makeButton("Classmate " + helper.getName(), () -> {
+            // Each classmate keeps their own spot, so gaps show who has already helped
+            int x = 320 + (helper.getName().charAt(0) - 'A') * 320;
+            Runnable pick = () -> {
                 logic.assignNewHelper(helper);
                 parent.nextStep();
-            }));
+            };
+            addCharacter(CLASSMATES.get(helper.getName()), x, 940);
+            place(new ArtButton(BTN_PICK, helper.getName(), pick), x - 120, 950, 240, 104, 48);
         }
-        refresh();
+        refreshScreen();
     }
 
     public void showQuestion() {
         Question question = logic.getCurrentQuestion();
-        clear(question.getQuestionText());
-        messageLabel.setText(logic.isFinalQuestion()
-                ? "Final question: no lifelines!"
-                : "Classmate " + logic.getCurrentHelper().getName() + " is helping you."
-                    + (logic.canSave() ? " Save is ready." : ""));
+        boolean lifelines = !logic.isFinalQuestion();
 
-        choices.setLayout(new GridLayout(0, 2, 15, 15));
+        clearScreen(BACKGROUND);
+        answers.clear();
+        actions.clear();
+        addPicture(QUESTION_WINDOW, 328, 56, 1264, 528);
+        updateStatus();
+        place(statusLabel, 368, 72, 1020, 96, 32);
+        textArea.setText(question.getQuestionText());
+        place(textArea, 456, 212, 1080, 268, 44);
+        messageLabel.setText(lifelines
+                ? "Classmate " + logic.getCurrentHelper().getName() + " is helping you."
+                : "Final question: no lifelines!");
+        place(messageLabel, 456, 492, 1080, 56, 30);
+
         String[] options = question.getOptions();
         for (int i = 0; i < options.length; i++) {
             int index = i;
-            choices.add(makeButton(options[i], () -> submit(index)));
+            ArtButton btn = new ArtButton(ANSWER, options[i], () -> submit(index));
+            answers.add(btn);
+            place(btn, 328 + (i % 2) * 640, 608 + (i / 2) * 124, 624, 112, 42);
         }
 
-        if (!logic.isFinalQuestion()) {
-            JButton peekBtn = makeButton("PEEK", null);
-            peekBtn.setEnabled(logic.canPeek());
-            peekBtn.addActionListener(e -> {
-                peekBtn.setEnabled(false);
+        if (lifelines) {
+            addCharacter(CLASSMATES.get(logic.getCurrentHelper().getName()), 1764, 1020);
+
+            ArtButton peekBtn = new ArtButton(BTN_PEEK, "", () -> {
                 messageLabel.setText("Classmate " + logic.getCurrentHelper().getName()
                         + " answered: " + options[logic.peek()]);
+                actions.get(0).setUsedUp(true);
+                refreshScreen();
             });
-            JButton copyBtn = makeButton("COPY", () -> submit(logic.copy()));
-            copyBtn.setEnabled(logic.canCopy());
-            actions.add(peekBtn);
-            actions.add(copyBtn);
+            peekBtn.setUsedUp(!logic.canPeek());
+            placeAction(peekBtn, 120, 910, 336, 133);
+
+            ArtButton copyBtn = new ArtButton(BTN_COPY, "", () -> submit(logic.copy()));
+            copyBtn.setUsedUp(!logic.canCopy());
+            placeAction(copyBtn, 480, 910, 336, 133);
+
+            // Save works by itself, so this is a badge: bright while ready, faded once used
+            saveBadge = addPicture(BADGE_SAVE, 840, 910, 336, 133);
+            if (!logic.canSave()) saveBadge.alpha = USED_UP;
         }
         if (logic.getTotalWinnings() > 0) {
-            actions.add(makeButton(String.format("WALK AWAY WITH %,d", logic.getTotalWinnings()), () -> {
+            ArtButton walkBtn = new ArtButton(BTN_WALK_AWAY,
+                    String.format("%,d", logic.getTotalWinnings()), () -> {
                 logic.walkAway();
                 parent.nextStep();
-            }));
+            });
+            walkBtn.setForeground(Color.YELLOW);
+            walkBtn.setTextCenterY(0.65);
+            placeAction(walkBtn, 1200, 885, 420, 174);
         }
-        refresh();
+        refreshScreen();
+    }
+
+    private void placeAction(ArtButton btn, int x, int y, int w, int h) {
+        actions.add(btn);
+        place(btn, x, y, w, h, 42);
     }
 
     private void submit(int index) {
@@ -117,53 +158,30 @@ public class QuestionPanel extends JPanel {
                 messageLabel.setText("\"" + answer + "\" is correct!");
                 break;
             case SAVED:
+                saveBadge.alpha = USED_UP;
                 messageLabel.setText("\"" + answer + "\" is wrong, but Save kept you in the game!");
                 break;
             default:
                 messageLabel.setText("\"" + answer + "\" is wrong.");
         }
 
-        for (int i = 0; i < choices.getComponentCount(); i++) {
-            Component button = choices.getComponent(i);
-            button.setEnabled(false);
-            if (question.isCorrect(i)) button.setBackground(CORRECT);
-            else if (i == index) button.setBackground(WRONG);
+        for (int i = 0; i < answers.size(); i++) {
+            ArtButton btn = answers.get(i);
+            btn.setEnabled(false);
+            if (question.isCorrect(i)) btn.setArt(ANSWER_CORRECT);
+            else if (i == index) btn.setArt(ANSWER_WRONG);
         }
 
-        actions.removeAll();
-        actions.add(makeButton("NEXT", parent::nextStep));
+        actions.forEach(this::removePlaced);
+        actions.clear();
+        placeAction(new ArtButton(BTN_NEXT, "", parent::nextStep), 1206, 896, 384, 152);
         statusLabel.setText(String.format("Winnings: %,d", logic.getTotalWinnings()));
-        refresh();
+        refreshScreen();
     }
 
-    private void clear(String text) {
+    private void updateStatus() {
         statusLabel.setText(String.format("Question %d of %d   Playing for: %,d   Winnings: %,d",
                 logic.getQuestionNumber(), GameLogic.TOTAL_QUESTIONS,
                 logic.getCurrentPrize(), logic.getTotalWinnings()));
-        textArea.setText(text);
-        messageLabel.setText(" ");
-        choices.removeAll();
-        actions.removeAll();
-    }
-
-    private void refresh() {
-        revalidate();
-        repaint();
-    }
-
-    private static Font font(int size) {
-        return new Font(Font.MONOSPACED, Font.BOLD, size);
-    }
-
-    private static JButton makeButton(String text, Runnable action) {
-        JButton btn = new JButton(text);
-        btn.setFont(font(22));
-        btn.setFocusPainted(false);
-        btn.setMargin(new Insets(12, 20, 12, 20));
-        btn.addActionListener(e -> {
-            Sound.playSFX("assets/Clicked.wav");
-            if (action != null) action.run();
-        });
-        return btn;
     }
 }

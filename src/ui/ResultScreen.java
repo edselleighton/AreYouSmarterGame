@@ -6,56 +6,49 @@ import core.GameLogic;
 import java.awt.*;
 import javax.swing.*;
 
-public class ResultScreen extends JPanel {
+public class ResultScreen extends ArtPanel {
 
+    private final GameWindow parent;
     private final GameLogic logic;
-    private final JLabel title = new JLabel();
-    private final JLabel winnings = new JLabel();
 
     public ResultScreen(GameWindow parent, GameLogic logic) {
+        this.parent = parent;
         this.logic = logic;
-
-        setBackground(new Color(72, 14, 125));
-        setLayout(new GridBagLayout());
-
-        title.setFont(new Font(Font.MONOSPACED, Font.BOLD, 48));
-        title.setForeground(Color.WHITE);
-        winnings.setFont(new Font(Font.MONOSPACED, Font.BOLD, 32));
-        winnings.setForeground(Color.YELLOW);
-
-        JButton againBtn = makeButton("PLAY AGAIN");
-        againBtn.addActionListener(e -> parent.startRun());
-
-        JButton menuBtn = makeButton("MAIN MENU");
-        menuBtn.addActionListener(e -> {
-            Sound.comingFromGame = true;
-            parent.switchTo(GameWindow.CARD_MAINMENU);
-        });
-
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
-        buttons.setOpaque(false);
-        buttons.add(againBtn);
-        buttons.add(menuBtn);
-
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridx = 0;
-        gbc.insets = new Insets(20, 20, 20, 20);
-        add(title, gbc);
-        add(winnings, gbc);
-        add(buttons, gbc);
     }
 
     public void refresh() {
-        title.setText(logic.isWon() ? "YOU WIN!"
-                : logic.hasWalkedAway() ? "YOU WALKED AWAY" : "GAME OVER");
-        winnings.setText(String.format("Winnings: %,d", logic.getTotalWinnings()));
-    }
+        if (logic.isWon()) {
+            clearScreen("assets/win_background.png");
+            addPicture("assets/lettering_you_win.png", 564, 70, 792, 162);
+            addCharacter("assets/classmate_cat.png", 170, 1040);
+            addCharacter("assets/classmate_frog.png", 450, 1040);
+            addCharacter("assets/classmate_bunny.png", 1470, 1040);
+            addCharacter("assets/classmate_duck.png", 1750, 1040);
+            addCharacter("assets/trophy.png", 960, 750);
+        } else if (logic.hasWalkedAway()) {
+            clearScreen("assets/walk_away_background.png");
+            addPicture("assets/lettering_you_walked_away.png", 248, 70, 1424, 144);
+            addCharacter("assets/classmate_bunny.png", 300, 1040);
+            addCharacter("assets/classmate_cat.png", 1470, 1040);
+        } else {
+            clearScreen("assets/lose_background.png");
+            addPicture("assets/lettering_game_over.png", 474, 70, 972, 162);
+            addCharacter("assets/classmate_frog.png", 300, 1040);
+            addCharacter("assets/classmate_panda.png", 1470, 1040);
+        }
 
-    private static JButton makeButton(String text) {
-        JButton btn = new JButton(text);
-        btn.setFont(new Font(Font.MONOSPACED, Font.BOLD, 24));
-        btn.setFocusPainted(false);
-        btn.addActionListener(e -> Sound.playSFX("assets/Clicked.wav"));
-        return btn;
+        addPicture("assets/winnings_plaque.png", 520, 290, 880, 192);
+        JLabel winnings = new JLabel(String.format("Winnings: %,d", logic.getTotalWinnings()),
+                SwingConstants.CENTER);
+        winnings.setForeground(Color.YELLOW);
+        place(winnings, 552, 306, 800, 144, 56);
+
+        place(new ArtButton("assets/button_play_again.png", "", parent::startRun),
+                725, 780, 469, 133, 40);
+        place(new ArtButton("assets/button_main_menu.png", "", () -> {
+            Sound.comingFromGame = true;
+            parent.switchTo(GameWindow.CARD_MAINMENU);
+        }), 732, 925, 455, 133, 40);
+        refreshScreen();
     }
 }

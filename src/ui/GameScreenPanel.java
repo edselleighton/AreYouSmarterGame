@@ -21,6 +21,8 @@ public class GameScreenPanel extends JPanel {
     private static final String BTN_TRUEFALSE = "assets/TrueFalse.png";
     private static final String BTN_SNIPPETS = "assets/CodeSnip.png";
 
+    private static final String BTN_RANDOM = "assets/label_random_choice.png";
+
     private static final String BTN_BACK = "assets/BACK.png";
     private static final String CHARLIE = "assets/charlie.png";
 
@@ -69,11 +71,7 @@ public class GameScreenPanel extends JPanel {
         // Add centerPanel into the middleContainer
         middleContainer.add(centerPanel);
 
-        // Plain text button until Random Choice has its own artwork
-        JButton randomBtn = new JButton("RANDOM CHOICE");
-        randomBtn.setFont(new Font(Font.MONOSPACED, Font.BOLD, 26));
-        randomBtn.setFocusPainted(false);
-        addSubjectAction(randomBtn, Category.RANDOM_CHOICE);
+        JButton randomBtn = makeLargeButton(BTN_RANDOM, Category.RANDOM_CHOICE);
         GridBagConstraints below = new GridBagConstraints();
         below.gridy = 1;
         middleContainer.add(randomBtn, below);
