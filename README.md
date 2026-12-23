@@ -1,3 +1,51 @@
-Hello Version3 is default branch kay may prob an "main" nvm
+# A Million-Bytes
 
+A pixel-art quiz game about programming, inspired by *Are You Smarter Than a 5th Grader?* Answer 11 questions, get help from your classmates, and try to leave with 1,000,000.
 
+![Preview of the game: picking a classmate, choosing a subject, answering a question and winning](docs/preview.gif)
+
+## Play
+
+You need [Java 17 or newer](https://adoptium.net).
+
+**Download:** get the zip from [Releases](https://github.com/edselleighton/AreYouSmarterGame/releases), unzip it, and double-click `play.bat` on Windows. On Mac or Linux, run `java -jar AreYouSmarterGame.jar` in the unzipped folder.
+
+**From source:**
+
+```
+git clone https://github.com/edselleighton/AreYouSmarterGame.git
+cd AreYouSmarterGame
+javac -encoding UTF-8 -d out -sourcepath src src/main/Game.java
+java -cp out main.Game
+```
+
+Run it from the project folder, so the game can find `assets`.
+
+The game opens full screen, and Esc quits.
+
+## How to play
+
+- Answer 10 questions and a final one. The prize grows from 1,000 to 1,000,000.
+- Pick a subject for each question: History, Guess the Paradigm, True / False, Code Snippets or Random Choice. Each can be used twice.
+- Pick a new classmate every 2 questions. Some are smarter than others, and it changes every game.
+- A wrong answer ends the game and loses your winnings, so you can walk away with them from question 2 on.
+
+You have three lifelines, each good for one use, but not on the final question:
+
+| Lifeline | What it does |
+| --- | --- |
+| Peek | Shows your classmate's answer, then you choose your own |
+| Copy | Locks in your classmate's answer |
+| Save | Forgives your first wrong answer automatically |
+
+## Project layout
+
+| Folder | What is in it |
+| --- | --- |
+| `src/core` | Game rules, questions and lifelines |
+| `src/ui` | Screens, buttons and animations |
+| `src/player` | The player |
+| `src/Utils` | Sound and question loading |
+| `assets` | Pictures, sounds and `questions.json` |
+
+Built with Java Swing, with no extra libraries. High scores are not saved yet.
