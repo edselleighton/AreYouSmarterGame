@@ -1,9 +1,9 @@
 package ui;
 
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
-import javax.swing.ImageIcon;
 
 // The neon street behind the splash screen and the main menu
 abstract class StreetScreen extends ArtPanel {
@@ -19,7 +19,7 @@ abstract class StreetScreen extends ArtPanel {
     private static final int TITLE_PIXEL = 20; // size of those pixels in the image file
 
     protected final GameWindow parent;
-    private final Image title = new ImageIcon("assets/lettering_title.png").getImage();
+    private final List<BufferedImage> letters = new ArrayList<>();
     private final int titleX;
     private final int titleY;
     private final int titleSize;
@@ -34,6 +34,11 @@ abstract class StreetScreen extends ArtPanel {
         this.titleSize = titleSize;
         clearScreen("assets/street_background.png");
         lights = addPicture("assets/street_lights.png", 0, 0, 1920, 1080);
+        BufferedImage title = Images.load("assets/lettering_title.png");
+        for (int[] letter : LETTERS) {
+            letters.add(title.getSubimage(letter[0] * TITLE_PIXEL, 0,
+                    letter[1] * TITLE_PIXEL, LETTER_HEIGHT * TITLE_PIXEL));
+        }
         for (int i = 0; i < CAST.length; i++) {
             cast.add(addClassmate(CAST[i], castX[i], 1008, 0.5));
         }
@@ -59,12 +64,9 @@ abstract class StreetScreen extends ArtPanel {
     @Override
     protected void paintEffects(Graphics2D g, double t) {
         for (int i = 0; i < LETTERS.length; i++) {
-            int from = LETTERS[i][0];
-            int to = from + LETTERS[i][1];
             int y = titleY + snap(Math.sin(t * 3 - i * 0.5) * 12);
-            g.drawImage(title,
-                    titleX + from * titleSize, y, titleX + to * titleSize, y + LETTER_HEIGHT * titleSize,
-                    from * TITLE_PIXEL, 0, to * TITLE_PIXEL, LETTER_HEIGHT * TITLE_PIXEL, null);
+            Images.draw(g, letters.get(i), titleX + LETTERS[i][0] * titleSize, y,
+                    LETTERS[i][1] * titleSize, LETTER_HEIGHT * titleSize);
         }
     }
 }

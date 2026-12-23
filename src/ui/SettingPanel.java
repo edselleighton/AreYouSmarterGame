@@ -2,6 +2,7 @@ package ui;
 
 import Utils.Sound;
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import javax.sound.sampled.Clip;
 import javax.sound.sampled.FloatControl;
 import javax.swing.*;
@@ -12,7 +13,7 @@ public class SettingPanel extends HillsScreen {
     private static final Color MUSIC_COLOR = new Color(249, 1, 124);
     private static final Color SFX_COLOR = new Color(14, 176, 150);
 
-    private final Image note = new ImageIcon("assets/music_note.png").getImage();
+    private final BufferedImage note = Images.load("assets/music_note.png");
     private final VolumeSlider musicSlider;
     private final Picture charlie;
 
@@ -73,8 +74,8 @@ public class SettingPanel extends HillsScreen {
         for (int i = 0; i < 3; i++) {
             double rise = (t / 3 + i / 3.0) % 1;
             g.setComposite(AlphaComposite.SrcOver.derive((float) (1 - rise)));
-            g.drawImage(note, 1700 + i * 60 + snap(Math.sin(t * 2 + i) * 16),
-                    snap(480 - rise * 300), null);
+            Images.draw(g, note, 1700 + i * 60 + snap(Math.sin(t * 2 + i) * 16),
+                    snap(480 - rise * 300), note.getWidth(), note.getHeight());
         }
     }
 

@@ -13,6 +13,7 @@ public class SplashScreenPanel extends StreetScreen {
 
     public SplashScreenPanel(GameWindow parent) {
         super(parent, 100, 170, 20, new int[] {460, 660, 860, 1060, 1260, 1460});
+        Sound.preloadSFX("assets/Clicked.wav", "assets/Hover.wav");
         Sound.playBGM("assets/BgMusic.wav");
 
         pressAnyKey = addPicture("assets/lettering_press_any_key.png", 476, 424, 968, 72);

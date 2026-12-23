@@ -1,14 +1,14 @@
 package ui;
 
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.util.Random;
-import javax.swing.ImageIcon;
 
 // Twinkling stars and drifting clouds, for the top of the outdoor screens
 class Sky {
 
-    private static final Image BIG = new ImageIcon("assets/cloud_big.png").getImage();
-    private static final Image SMALL = new ImageIcon("assets/cloud_small.png").getImage();
+    private static final BufferedImage BIG = Images.load("assets/cloud_big.png");
+    private static final BufferedImage SMALL = Images.load("assets/cloud_small.png");
     private static final Color[] STARS = {
         Color.WHITE, new Color(138, 120, 250), new Color(248, 225, 22)
     };
@@ -29,8 +29,8 @@ class Sky {
     }
 
     // Drifts right and comes back in on the left
-    private static void cloud(Graphics2D g, Image image, int x, int y, int speed, double t) {
-        int w = image.getWidth(null);
-        g.drawImage(image, ArtPanel.snap((x + w + t * speed) % (1920 + w)) - w, y, null);
+    private static void cloud(Graphics2D g, BufferedImage image, int x, int y, int speed, double t) {
+        int w = image.getWidth();
+        Images.draw(g, image, ArtPanel.snap((x + w + t * speed) % (1920 + w)) - w, y, w, image.getHeight());
     }
 }

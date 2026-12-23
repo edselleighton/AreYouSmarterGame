@@ -4,13 +4,14 @@ import Utils.Sound;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import javax.swing.*;
 
 // Button drawn from an image, with optional text on top. ArtPanel sets its size.
 public class ArtButton extends JButton {
 
-    private Image art;
-    private Image hoverArt;
+    private BufferedImage art;
+    private BufferedImage hoverArt;
     private boolean dimmed;
     private double textCenterY = 0.47; // middle of the button face, above its bottom edge
 
@@ -36,9 +37,8 @@ public class ArtButton extends JButton {
     }
 
     public final void setArt(String artPath) {
-        ImageIcon icon = new ImageIcon(artPath);
-        art = icon.getImage();
-        hoverArt = HelpersUI.lightenIcon(icon, 1.2f).getImage();
+        art = Images.load(artPath);
+        hoverArt = Images.loadLightened(artPath);
         repaint();
     }
 
@@ -60,7 +60,9 @@ public class ArtButton extends JButton {
         ArtPanel.smooth(g2);
         if (dimmed) g2.setComposite(AlphaComposite.SrcOver.derive(0.35f));
         boolean hovered = isEnabled() && getModel().isRollover();
-        g2.drawImage(hovered ? hoverArt : art, 0, 0, getWidth(), getHeight(), null);
+        // Sink a little while held down, so the press is felt at once
+        if (getModel().isPressed() && getModel().isArmed()) g2.translate(0, getHeight() / 24);
+        Images.draw(g2, hovered ? hoverArt : art, 0, 0, getWidth(), getHeight());
 
         FontMetrics fm = g2.getFontMetrics(getFont());
         g2.setFont(getFont());
