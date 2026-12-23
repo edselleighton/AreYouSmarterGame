@@ -17,6 +17,7 @@ public class ArtPanel extends JPanel {
     private static final int CANVAS_H = 1080;
     private static final int MIN_FONT = 8;
     private static final int FRAME_MS = 40;
+    private static final int FADE_MS = 160;
     protected static final int PIXEL = 8; // one pixel of the background art
 
     private static class Placed {
@@ -30,12 +31,12 @@ public class ArtPanel extends JPanel {
     }
 
     protected static class Picture {
-        final Image image;
+        final BufferedImage image;
         final Rectangle area;
         float alpha = 1f;
         int dx, dy; // how far an animation has moved it
 
-        Picture(Image image, Rectangle area) {
+        Picture(BufferedImage image, Rectangle area) {
             this.image = image;
             this.area = area;
         }
@@ -43,19 +44,19 @@ public class ArtPanel extends JPanel {
 
     // A classmate that breathes and blinks. Each one has its own rhythm.
     protected static class Classmate extends Picture {
-        private final Image blinkImage;
+        private final BufferedImage blinkImage;
         private final double offset;
 
-        Classmate(Image image, Image blinkImage, Rectangle area) {
+        Classmate(BufferedImage image, BufferedImage blinkImage, Rectangle area) {
             super(image, area);
             this.blinkImage = blinkImage;
             this.offset = area.x * 0.0037;
         }
     }
 
-    private Image background;
-    private final Map<Image, BufferedImage> scaledImages = new HashMap<>();
+    private BufferedImage background;
     private long startedAt;
+    private long fadeStartedAt;
     private final List<Picture> pictures = new ArrayList<>();
     private final Map<Component, Placed> placed = new HashMap<>();
 
@@ -73,8 +74,7 @@ public class ArtPanel extends JPanel {
     }
 
     protected void clearScreen(String backgroundPath) {
-        background = new ImageIcon(backgroundPath).getImage();
-        scaledImages.clear();
+        background = Images.load(backgroundPath);
         startedAt = System.nanoTime();
         pictures.clear();
         placed.clear();
@@ -82,7 +82,7 @@ public class ArtPanel extends JPanel {
     }
 
     protected Picture addPicture(String path, int x, int y, int w, int h) {
-        Picture picture = new Picture(new ImageIcon(path).getImage(), new Rectangle(x, y, w, h));
+        Picture picture = new Picture(Images.load(path), new Rectangle(x, y, w, h));
         pictures.add(picture);
         return picture;
     }
@@ -94,10 +94,10 @@ public class ArtPanel extends JPanel {
     }
 
     protected Classmate addClassmate(String name, int x, int y, double size) {
-        Image image = new ImageIcon("assets/classmate_" + name + ".png").getImage();
-        Image blink = new ImageIcon("assets/classmate_" + name + "_blink.png").getImage();
-        int w = (int) (image.getWidth(null) * size);
-        int h = (int) (image.getHeight(null) * size);
+        BufferedImage image = Images.load("assets/classmate_" + name + ".png");
+        BufferedImage blink = Images.load("assets/classmate_" + name + "_blink.png");
+        int w = (int) (image.getWidth() * size);
+        int h = (int) (image.getHeight() * size);
         Classmate classmate = new Classmate(image, blink, new Rectangle(x - w / 2, y - h, w, h));
         pictures.add(classmate);
         return classmate;
@@ -106,6 +106,21 @@ public class ArtPanel extends JPanel {
     // Seconds since this screen was set up
     protected double seconds() {
         return (System.nanoTime() - startedAt) / 1e9;
+    }
+
+    // Fades this screen in. Buttons work from the first moment.
+    void fadeIn() {
+        fadeStartedAt = System.nanoTime();
+        repaint();
+    }
+
+    @Override
+    public void paint(Graphics g) {
+        super.paint(g);
+        double left = 1 - (System.nanoTime() - fadeStartedAt) / (FADE_MS * 1e6);
+        if (fadeStartedAt == 0 || left <= 0) return;
+        g.setColor(new Color(0.18f, 0.05f, 0.31f, (float) Math.min(1, left)));
+        g.fillRect(0, 0, getWidth(), getHeight());
     }
 
     // Moves pictures for this moment
@@ -201,7 +216,7 @@ public class ArtPanel extends JPanel {
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D) g.create();
         smooth(g2);
-        g2.drawImage(atScreenSize(background, getWidth(), getHeight(), BufferedImage.TYPE_INT_RGB), 0, 0, null);
+        Images.draw(g2, background, 0, 0, getWidth(), getHeight());
         double t = seconds();
         Graphics2D sky = canvasGraphics(g2);
         paintSky(sky, t);
@@ -226,17 +241,15 @@ public class ArtPanel extends JPanel {
         return scaled;
     }
 
-    private void draw(Graphics2D g2, Image image, Rectangle area) {
-        Rectangle r = scale(area);
-        // Sized from width and height alone, so it stays the same while the picture moves
-        Rectangle size = scale(new Rectangle(0, 0, area.width, area.height));
-        g2.drawImage(atScreenSize(image, size.width, size.height, BufferedImage.TYPE_INT_ARGB),
-                r.x, r.y, null);
+    private void draw(Graphics2D g2, BufferedImage image, Rectangle area) {
+        double sx = getWidth() / (double) CANVAS_W;
+        double sy = getHeight() / (double) CANVAS_H;
+        Images.draw(g2, image, area.x * sx, area.y * sy, area.width * sx, area.height * sy);
     }
 
     private void paintClassmate(Graphics2D g2, Classmate c, Rectangle area, double t) {
         double phase = t + c.offset;
-        Image image = phase % 3.4 > 3.25 ? c.blinkImage : c.image;
+        BufferedImage image = phase % 3.4 > 3.25 ? c.blinkImage : c.image;
         if (phase % 1.4 <= 0.7) {
             draw(g2, image, area);
             return;
@@ -253,20 +266,6 @@ public class ArtPanel extends JPanel {
         g2.clip(scale(new Rectangle(area.x, area.y + chest, area.width, area.height - chest)));
         draw(g2, image, area);
         g2.setClip(clip);
-    }
-
-    // Scaling pictures is slow, so each one is scaled once per window size
-    private BufferedImage atScreenSize(Image image, int w, int h, int type) {
-        BufferedImage scaled = scaledImages.get(image);
-        if (scaled == null || scaled.getWidth() != w || scaled.getHeight() != h) {
-            scaled = new BufferedImage(w, h, type);
-            Graphics2D g2 = scaled.createGraphics();
-            smooth(g2);
-            g2.drawImage(image, 0, 0, w, h, null);
-            g2.dispose();
-            scaledImages.put(image, scaled);
-        }
-        return scaled;
     }
 
     static void smooth(Graphics2D g2) {

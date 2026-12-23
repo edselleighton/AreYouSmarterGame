@@ -1,79 +1,11 @@
 package ui;
 
 import java.awt.*;
-import java.awt.event.ActionEvent;
 import java.awt.image.BufferedImage;
 import java.awt.image.RescaleOp;
 import javax.swing.*;
 
 public class HelpersUI {
-
-    //function: fade whole component
-    public static void fadeInComponent(JComponent comp, int delayMs, float step, Runnable onDone) {
-
-        if (comp == null || comp.getWidth() <= 0 || comp.getHeight() <= 0) {
-            if (onDone != null) onDone.run();
-            return;
-        }
-
-        comp.revalidate();
-        comp.repaint();
-
-        BufferedImage snapshot = new BufferedImage(
-                comp.getWidth(), comp.getHeight(),
-                BufferedImage.TYPE_INT_ARGB
-        );
-
-        Graphics2D g2 = snapshot.createGraphics();
-        comp.paint(g2);
-        g2.dispose();
-
-        Window owner = SwingUtilities.getWindowAncestor(comp);
-        if (owner == null) {
-            if (onDone != null) onDone.run();
-            return;
-        }
-
-        Rectangle bounds =
-                SwingUtilities.convertRectangle(comp.getParent(), comp.getBounds(), owner);
-
-        JWindow overlay = new JWindow(owner);
-        overlay.setBackground(new Color(0, 0, 0, 0));
-        overlay.setBounds(bounds);
-
-        final float[] alpha = {0f};
-
-        JComponent painter = new JComponent() {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2d = (Graphics2D) g.create();
-                g2d.setComposite(AlphaComposite.SrcOver.derive(alpha[0]));
-                g2d.drawImage(snapshot, 0, 0, getWidth(), getHeight(), null);
-                g2d.dispose();
-            }
-        };
-
-        overlay.add(painter);
-        overlay.setVisible(true);
-
-        Timer timer = new Timer(delayMs, null);
-        timer.addActionListener((ActionEvent e) -> {
-
-            alpha[0] += step;
-            if (alpha[0] > 1f) alpha[0] = 1f;
-
-            painter.repaint();
-
-            if (alpha[0] >= 1f) {
-                timer.stop();
-                overlay.setVisible(false);
-                overlay.dispose();
-                if (onDone != null) onDone.run();
-            }
-        });
-
-        timer.start();
-    }
 
     //function: throb effect
     public static Timer createSimpleTextThrob(JLabel label, int delayMs, float minScale, float maxScale) {
@@ -113,24 +45,19 @@ public class HelpersUI {
         return timer;
     }
 
-    //function: lighten icon
-    public static ImageIcon lightenIcon(ImageIcon icon, float brightness) {
+    //function: lighten image
+    public static BufferedImage lighten(BufferedImage image, float brightness) {
 
-        int w = icon.getIconWidth();
-        int h = icon.getIconHeight();
-
-        BufferedImage buff = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage buff = new BufferedImage(image.getWidth(), image.getHeight(),
+                BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = buff.createGraphics();
-        g.drawImage(icon.getImage(), 0, 0, null);
+        g.drawImage(image, 0, 0, null);
         g.dispose();
 
         float[] brightArr = {brightness, brightness, brightness, 1f};
         float[] offsetArr = {0, 0, 0, 0};
 
-        RescaleOp op = new RescaleOp(brightArr, offsetArr, null);
-        BufferedImage bright = op.filter(buff, null);
-
-        return new ImageIcon(bright);
+        return new RescaleOp(brightArr, offsetArr, null).filter(buff, null);
     }
 
     //function: hover sfx (delayed)

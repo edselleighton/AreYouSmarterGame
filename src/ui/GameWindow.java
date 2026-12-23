@@ -3,6 +3,7 @@ package ui;
 import core.GameLogic;
 import java.awt.*;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import javax.swing.*;
 import player.Player;
@@ -65,9 +66,25 @@ public class GameWindow extends JFrame {
                 JComponent.WHEN_IN_FOCUSED_WINDOW
         );
 
+        preloadImages();
         setVisible(true);
 
         showCard(CARD_SPLASH);
+    }
+
+    // The menu screens load their own images above; these are first needed during a run
+    private static void preloadImages() {
+        Images.preload(
+                List.of("assets/street_background.png", "assets/street_lights.png",
+                        "assets/hills_background.png", "assets/classroom_background.png",
+                        "assets/hallway_background.png", "assets/storm_background.png"),
+                List.of("assets/button_small.png", "assets/button_peek.png", "assets/button_copy.png",
+                        "assets/button_walk_away_amount.png", "assets/button_next.png",
+                        "assets/answer_normal.png", "assets/answer_correct.png", "assets/answer_wrong.png",
+                        "assets/button_play_again.png", "assets/button_main_menu.png"),
+                List.of("assets/pick_window.png", "assets/question_window.png",
+                        "assets/winnings_plaque.png", "assets/lettering_you_win.png",
+                        "assets/lettering_you_walked_away.png", "assets/lettering_game_over.png"));
     }
 
     private void addCard(String name, JComponent comp) {
@@ -81,7 +98,7 @@ public class GameWindow extends JFrame {
 
     public void fadeTo(String name) {
         showCard(name);
-        HelpersUI.fadeInComponent(getScreen(name), 18, 0.06f, null);
+        ((ArtPanel) getScreen(name)).fadeIn();
     }
 
     public void switchTo(String name) {
