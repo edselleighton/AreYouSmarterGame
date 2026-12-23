@@ -113,72 +113,6 @@ public class HelpersUI {
         return timer;
     }
 
-    //function: fade in/out
-    public static Timer createFadeInOut(JLabel label, int delayMs, float step) {
-        if (label == null) return null;
-
-        final float[] alpha = {0f};
-        final boolean[] fadingIn = {true};
-
-        JLabel fadingLabel = new JLabel(label.getIcon()) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setComposite(
-                        AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha[0])
-                );
-                super.paintComponent(g2);
-                g2.dispose();
-            }
-        };
-
-        fadingLabel.setBounds(label.getBounds());
-        fadingLabel.setAlignmentX(label.getAlignmentX());
-        fadingLabel.setOpaque(false);
-
-        Container parent = label.getParent();
-        if (parent != null) {
-
-            int index = -1;
-            Component[] comps = parent.getComponents();
-            for (int i = 0; i < comps.length; i++) {
-                if (comps[i] == label) {
-                    index = i;
-                    break;
-                }
-            }
-
-            if (index != -1) {
-                parent.remove(label);
-                parent.add(fadingLabel, index);
-                parent.revalidate();
-                parent.repaint();
-            }
-        }
-
-        Timer timer = new Timer(delayMs, e -> {
-
-            if (fadingIn[0]) {
-                alpha[0] += step;
-                if (alpha[0] >= 1f) {
-                    alpha[0] = 1f;
-                    fadingIn[0] = false;
-                }
-            } else {
-                alpha[0] -= step;
-                if (alpha[0] <= 0f) {
-                    alpha[0] = 0f;
-                    fadingIn[0] = true;
-                }
-            }
-
-            fadingLabel.repaint();
-        });
-
-        timer.start();
-        return timer;
-    }
-
     //function: lighten icon
     public static ImageIcon lightenIcon(ImageIcon icon, float brightness) {
 
@@ -197,26 +131,6 @@ public class HelpersUI {
         BufferedImage bright = op.filter(buff, null);
 
         return new ImageIcon(bright);
-    }
-
-    //function: lighten on hover
-    public static void addLightenOnHover(JButton btn, float brightness) {
-
-        ImageIcon normal = (ImageIcon) btn.getIcon();
-        ImageIcon bright = lightenIcon(normal, brightness);
-
-        btn.addMouseListener(new java.awt.event.MouseAdapter() {
-
-            @Override
-            public void mouseEntered(java.awt.event.MouseEvent e) {
-                btn.setIcon(bright);
-            }
-
-            @Override
-            public void mouseExited(java.awt.event.MouseEvent e) {
-                btn.setIcon(normal);
-            }
-        });
     }
 
     //function: hover sfx (delayed)

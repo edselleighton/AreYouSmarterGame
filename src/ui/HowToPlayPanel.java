@@ -1,113 +1,37 @@
 package ui;
 
-import Utils.Sound;
 import java.awt.*;
 import javax.swing.*;
 
-public class HowToPlayPanel extends JPanel {
+public class HowToPlayPanel extends HillsScreen {
 
-    private final GameWindow parent;
+    private static final Color INK = new Color(21, 7, 86);
+    private static final int WINDOW_X = 200;
+    private static final int WINDOW_Y = 60;
+    private static final int ROW_HEIGHT = 86;
 
-    private static final String BACKGROUND = "assets/Background_3.png";
-    private static final String HOWTOPLAY = "assets/HowToPlay.png";
-    private static final String BTN_BACK = "assets/BACK.png";
-
-    private Image bgImage;
+    private int row = 0;
 
     public HowToPlayPanel(GameWindow parent) {
-        this.parent = parent;
+        super(parent);
+        addPicture("assets/window_how_to_play.png", WINDOW_X, WINDOW_Y, 1520, 816);
 
-        setLayout(new BorderLayout());
-        setOpaque(false);
+        addRow("assets/trophy.png", 82, "Answer 10 questions and a final one to reach 1,000,000!");
+        addRow("assets/icon_subject.png", 76, "Pick a subject for each question. Each works twice.");
+        addRow("assets/icon_classmate.png", 76, "Pick a new classmate to help you every 2 questions.");
+        addRow("assets/button_peek.png", 192, "See your classmate's answer, then choose your own.");
+        addRow("assets/button_copy.png", 192, "Lock in your classmate's answer.");
+        addRow("assets/button_save.png", 192, "Forgives your first miss, except on the final question.");
+        addRow("assets/button_walk_away.png", 248, "Leave with your winnings. A miss loses them all!");
 
-        Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
-
-        ImageIcon bgIc = new ImageIcon(BACKGROUND);
-        if (bgIc.getIconWidth() > 0) {
-            bgImage = bgIc.getImage().getScaledInstance(
-                    screen.width, screen.height, Image.SCALE_SMOOTH
-            );
-        }
-
-        JLabel howToPlayLabel = makeScaledImage(HOWTOPLAY, 0.7);
-
-        JPanel centerWrapper = new JPanel(new GridBagLayout());
-        centerWrapper.setOpaque(false);
-
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.anchor = GridBagConstraints.CENTER;
-
-        centerWrapper.add(howToPlayLabel, gbc);
-
-        add(centerWrapper, BorderLayout.CENTER);
-
-        JButton backBtn = makeImageButton(BTN_BACK);
-
-        //lighten hover
-        HelpersUI.addLightenOnHover(backBtn, 1.25f);
-        //sfx hover
-        HelpersUI.addHoverSFX(backBtn, "assets/Hover.wav");
-
-        backBtn.addActionListener(e -> {
-            parent.switchTo(GameWindow.CARD_MENUOPTIONS);
-            JComponent menu = parent.getScreen(GameWindow.CARD_MENUOPTIONS);
-            HelpersUI.fadeInComponent(menu, 18, 0.06f, null);
-            Sound.playSFX("assets/clicked.wav");
-        });
-
-        JPanel bottomLeft = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 20));
-        bottomLeft.setOpaque(false);
-        bottomLeft.add(backBtn);
-
-        add(bottomLeft, BorderLayout.SOUTH);
+        addBackButton(GameWindow.CARD_MENUOPTIONS);
     }
 
-    private JButton makeImageButton(String imagePath) {
-        Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
-
-        ImageIcon rawIcon = new ImageIcon(imagePath);
-        int newWidth = (int) (screen.width * 0.15);
-        int newHeight = (int) ((double) rawIcon.getIconHeight() /
-                rawIcon.getIconWidth() * newWidth);
-
-        Image scaled = rawIcon.getImage().getScaledInstance(
-                newWidth, newHeight, Image.SCALE_SMOOTH
-        );
-
-        JButton btn = new JButton(new ImageIcon(scaled));
-        btn.setBorderPainted(false);
-        btn.setContentAreaFilled(false);
-        btn.setFocusPainted(false);
-        btn.setOpaque(false);
-
-        return btn;
-    }
-
-    private JLabel makeScaledImage(String path, double widthPercent) {
-
-        Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
-        ImageIcon rawIcon = new ImageIcon(path);
-
-        int newWidth = (int) (screen.width * widthPercent);
-        int newHeight = (int) ((double) rawIcon.getIconHeight() /
-                rawIcon.getIconWidth() * newWidth);
-
-        Image scaled = rawIcon.getImage().getScaledInstance(
-                newWidth, newHeight, Image.SCALE_SMOOTH
-        );
-
-        return new JLabel(new ImageIcon(scaled));
-    }
-
-    @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
-
-        if (bgImage != null) {
-            g.drawImage(bgImage, 0, 0, getWidth(), getHeight(), this);
-        } else {
-            g.setColor(Color.GRAY);
-            g.fillRect(0, 0, getWidth(), getHeight());
-        }
+    private void addRow(String picture, int width, String text) {
+        int y = WINDOW_Y + 164 + row++ * ROW_HEIGHT;
+        addPicture(picture, WINDOW_X + 160 - width / 2, y, width, 72);
+        JLabel label = new JLabel(text);
+        label.setForeground(INK);
+        place(label, WINDOW_X + 310, y, 1160, 72, 36);
     }
 }

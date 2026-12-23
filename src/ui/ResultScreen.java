@@ -80,6 +80,11 @@ public class ResultScreen extends ArtPanel {
     }
 
     @Override
+    protected void paintSky(Graphics2D g, double t) {
+        if (logic.isWon() || logic.hasWalkedAway()) Sky.paint(g, t);
+    }
+
+    @Override
     protected void paintEffects(Graphics2D g, double t) {
         if (logic.isWon()) {
             Confetti.fall(g, t);

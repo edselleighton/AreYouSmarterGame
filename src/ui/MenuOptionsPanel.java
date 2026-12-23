@@ -1,125 +1,30 @@
 package ui;
 
-import Utils.Sound;
-import java.awt.*;
-import javax.swing.*;
+public class MenuOptionsPanel extends HillsScreen {
 
-public class MenuOptionsPanel extends JPanel {
-
-    private final GameWindow parent;
-
-    private static final String BACKGROUND = "assets/background_2.png";
-    private static final String BTN_HOWTOPLAY = "assets/HOW TO PLAY.png";
-    private static final String BTN_HIGHSCORES = "assets/HIGHSCORES.png";
-    private static final String BTN_SETTINGS = "assets/SETTINGS.png";
-    private static final String BTN_BACK = "assets/BACK.png";
-
-    private Image bgImage;
+    private final Picture charlie;
+    private final Picture cat;
 
     public MenuOptionsPanel(GameWindow parent) {
-        this.parent = parent;
-        setLayout(new GridBagLayout());
-        setOpaque(false);
+        super(parent);
 
-        Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
+        charlie = addClassmate("charlie", 300, 1040);
+        cat = addClassmate("cat", 1620, 1040);
 
-        ImageIcon bgIc = new ImageIcon(BACKGROUND);
-        if (bgIc.getIconWidth() > 0)
-            bgImage = bgIc.getImage().getScaledInstance(
-                    screen.width, screen.height, Image.SCALE_SMOOTH
-            );
-
-        JPanel box = new JPanel();
-        box.setOpaque(false);
-        box.setLayout(new BoxLayout(box, BoxLayout.Y_AXIS));
-
-        JButton howToPlayBtn = makeImageButton(BTN_HOWTOPLAY);
-        JButton highScoresBtn = makeImageButton(BTN_HIGHSCORES);
-        JButton settingsBtn = makeImageButton(BTN_SETTINGS);
-        JButton backBtn = makeImageButton(BTN_BACK);
-
-        //lighten hover
-        HelpersUI.addLightenOnHover(howToPlayBtn, 1.25f);
-        HelpersUI.addLightenOnHover(highScoresBtn, 1.25f);
-        HelpersUI.addLightenOnHover(settingsBtn, 1.25f);
-        HelpersUI.addLightenOnHover(backBtn, 1.25f);
-
-        //hover sfx (delayed)
-        HelpersUI.addHoverSFX(howToPlayBtn, "assets/Hover.wav");
-        HelpersUI.addHoverSFX(highScoresBtn, "assets/Hover.wav");
-        HelpersUI.addHoverSFX(settingsBtn, "assets/Hover.wav");
-        HelpersUI.addHoverSFX(backBtn, "assets/Hover.wav");
-
-        howToPlayBtn.addActionListener(e -> {
-            parent.switchTo(GameWindow.CARD_HOWTOPLAY);
-            JComponent howToPlay = parent.getScreen(GameWindow.CARD_HOWTOPLAY);
-            HelpersUI.fadeInComponent(howToPlay, 18, 0.06f, null);
-            Sound.playSFX("assets/clicked.wav");
-        });
-
-        highScoresBtn.addActionListener(e -> {
-            parent.switchTo(GameWindow.CARD_HIGHSCORES);
-            JComponent highScores = parent.getScreen(GameWindow.CARD_HIGHSCORES);
-            HelpersUI.fadeInComponent(highScores, 18, 0.06f, null);
-            Sound.playSFX("assets/clicked.wav");
-        });
-
-        settingsBtn.addActionListener(e -> {
-            parent.switchTo(GameWindow.CARD_SETTINGS);
-            Sound.playSFX("assets/clicked.wav");
-        });
-
-        backBtn.addActionListener(e -> {
-            parent.switchTo(GameWindow.CARD_MAINMENU);
-            JComponent main = parent.getScreen(GameWindow.CARD_MAINMENU);
-            HelpersUI.fadeInComponent(main, 18, 0.06f, null);
-            Sound.playSFX("assets/clicked.wav");
-        });
-
-        box.add(howToPlayBtn);
-        box.add(Box.createRigidArea(new Dimension(0, 20)));
-        box.add(highScoresBtn);
-        box.add(Box.createRigidArea(new Dimension(0, 20)));
-        box.add(settingsBtn);
-        box.add(Box.createRigidArea(new Dimension(0, 20)));
-        box.add(backBtn);
-        box.add(Box.createRigidArea(new Dimension(0, 20)));
-
-        add(box);
+        addOption("assets/button_how_to_play.png", GameWindow.CARD_HOWTOPLAY, 130);
+        addOption("assets/button_high_scores.png", GameWindow.CARD_HIGHSCORES, 314);
+        addOption("assets/button_settings.png", GameWindow.CARD_SETTINGS, 498);
+        place(new ArtButton("assets/button_back.png", "",
+                () -> parent.fadeTo(GameWindow.CARD_MAINMENU)), 768, 706, 384, 152, 40);
     }
 
-    private JButton makeImageButton(String imagePath) {
-
-        Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
-
-        ImageIcon rawIcon = new ImageIcon(imagePath);
-
-        int newWidth = (int) (screen.width * 0.20);
-        int newHeight = (int) ((double) rawIcon.getIconHeight() /
-                rawIcon.getIconWidth() * newWidth);
-
-        Image scaled = rawIcon.getImage().getScaledInstance(
-                newWidth, newHeight, Image.SCALE_SMOOTH
-        );
-
-        ImageIcon scaledIcon = new ImageIcon(scaled);
-
-        JButton btn = new JButton(scaledIcon);
-        btn.setBorderPainted(false);
-        btn.setContentAreaFilled(false);
-        btn.setFocusPainted(false);
-        btn.setOpaque(false);
-        btn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btn.setPreferredSize(new Dimension(newWidth, newHeight));
-
-        return btn;
+    private void addOption(String art, String card, int y) {
+        place(new ArtButton(art, "", () -> parent.fadeTo(card)), 616, y, 688, 152, 40);
     }
 
     @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
-
-        if (bgImage != null)
-            g.drawImage(bgImage, 0, 0, getWidth(), getHeight(), this);
+    protected void animate(double t) {
+        charlie.dy = hop(t % 5 - 1, 48);
+        cat.dy = hop(t % 5 - 1.4, 48);
     }
 }

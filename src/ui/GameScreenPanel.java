@@ -8,179 +8,58 @@ import java.util.EnumMap;
 import java.util.Map;
 import javax.swing.*;
 
-public class GameScreenPanel extends JPanel {
+// School hallway where the player chooses a subject
+public class GameScreenPanel extends ArtPanel {
 
-    private final GameWindow parent;
     private final GameLogic logic;
-    private final Map<Category, JButton> subjectButtons = new EnumMap<>(Category.class);
-
-    private static final String BACKGROUND = "assets/ChooseSub_BG.png";
-
-    private static final String BTN_HISTORY = "assets/History.png";
-    private static final String BTN_GUESS = "assets/GuessthePara.png";
-    private static final String BTN_TRUEFALSE = "assets/TrueFalse.png";
-    private static final String BTN_SNIPPETS = "assets/CodeSnip.png";
-
-    private static final String BTN_RANDOM = "assets/label_random_choice.png";
-
-    private static final String BTN_BACK = "assets/BACK.png";
-    private static final String CHARLIE = "assets/charlie.png";
-
-    private Image bgImage;
-    private Image charlieImage;
+    private final Map<Category, ArtButton> subjectButtons = new EnumMap<>(Category.class);
+    private final JLabel statusLabel = new JLabel("", SwingConstants.CENTER);
+    private final Picture charlie;
 
     public GameScreenPanel(GameWindow parent, GameLogic logic) {
-        this.parent = parent;
         this.logic = logic;
 
-        setOpaque(false);
-        setLayout(new BorderLayout());
+        clearScreen("assets/hallway_background.png");
+        addPicture("assets/window_subject.png", 400, 16, 1072, 912);
+        charlie = addClassmate("charlie", 1700, 1040);
 
-        Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
+        statusLabel.setForeground(new Color(144, 3, 173));
+        place(statusLabel, 424, 164, 1008, 48, 32);
 
-        ImageIcon bgIc = new ImageIcon(BACKGROUND);
-        if (bgIc.getIconWidth() > 0) {
-            bgImage = bgIc.getImage().getScaledInstance(
-                    screen.width, screen.height, Image.SCALE_SMOOTH);
-        }
+        addSubject(parent, "assets/subject_history.png", Category.HISTORY);
+        addSubject(parent, "assets/subject_guess_the_paradigm.png", Category.GUESS_THE_PARADIGM);
+        addSubject(parent, "assets/subject_true_false.png", Category.TRUE_OR_FALSE);
+        addSubject(parent, "assets/subject_code_snippets.png", Category.CODE_SNIPPETS);
+        addSubject(parent, "assets/subject_random_choice.png", Category.RANDOM_CHOICE);
 
-        // CHARLIE at 1.6x size
-        ImageIcon charlieIcon = new ImageIcon(CHARLIE);
-        charlieImage = charlieIcon.getImage().getScaledInstance(
-                (int)(charlieIcon.getIconWidth() * 2),
-                (int)(charlieIcon.getIconHeight() * 2),
-                Image.SCALE_SMOOTH
-        );
-
-        // This panel centers the subject grid on the screen
-        JPanel middleContainer = new JPanel(new GridBagLayout());
-        middleContainer.setOpaque(false);
-
-        middleContainer.setBorder(BorderFactory.createEmptyBorder(0, -160, -80, 0));
-
-        // This panel contains the buttons (2×2)
-        JPanel centerPanel = new JPanel(new GridLayout(2, 2, 10, 10));
-        centerPanel.setOpaque(false);
-        centerPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20)); 
-
-        centerPanel.add(makeLargeButton(BTN_HISTORY, Category.HISTORY));
-        centerPanel.add(makeLargeButton(BTN_GUESS, Category.GUESS_THE_PARADIGM));
-        centerPanel.add(makeLargeButton(BTN_TRUEFALSE, Category.TRUE_OR_FALSE));
-        centerPanel.add(makeLargeButton(BTN_SNIPPETS, Category.CODE_SNIPPETS));
-
-        // Add centerPanel into the middleContainer
-        middleContainer.add(centerPanel);
-
-        JButton randomBtn = makeLargeButton(BTN_RANDOM, Category.RANDOM_CHOICE);
-        GridBagConstraints below = new GridBagConstraints();
-        below.gridy = 1;
-        middleContainer.add(randomBtn, below);
-
-        // Add middleContainer to the screen CENTER
-        add(middleContainer, BorderLayout.CENTER);
-
-        
-        // BOTTOM — BACK BUTTON
-        JPanel bottom = new JPanel(new BorderLayout());
-        bottom.setOpaque(false);
-
-        JButton backBtn = makeSmallButton(BTN_BACK, "BACK");
-        HelpersUI.addLightenOnHover(backBtn, 1.25f);
-        HelpersUI.addHoverSFX(backBtn, "assets/Hover.wav");
-        
-        backBtn.addActionListener(e -> {
+        place(new ArtButton("assets/button_back.png", "", () -> {
             Sound.comingFromGame = true;
-            parent.switchTo(GameWindow.CARD_MAINMENU);
-            HelpersUI.fadeInComponent(parent.getScreen(GameWindow.CARD_MAINMENU),
-                    18, 0.06f, null);
-            Sound.playSFX("assets/Clicked.wav");
-            
-        });
-
-        bottom.add(backBtn, BorderLayout.WEST);
-        bottom.setBorder(BorderFactory.createEmptyBorder(0, 20, 20, 20));
-
-        add(bottom, BorderLayout.SOUTH);
+            parent.fadeTo(GameWindow.CARD_MAINMENU);
+        }), 32, 915, 336, 133, 40);
     }
 
-    private JButton makeLargeButton(String path, Category category) {
-        ImageIcon icon = new ImageIcon(path);
-        Image scaled = icon.getImage().getScaledInstance(
-                (int)(icon.getIconWidth() * 1.4),
-                (int)(icon.getIconHeight() * 1.4),
-                Image.SCALE_SMOOTH);
-
-        JButton btn = new JButton(new ImageIcon(scaled));
-        btn.setBorderPainted(false);
-        btn.setContentAreaFilled(false);
-        btn.setFocusPainted(false);
-
-        HelpersUI.addLightenOnHover(btn, 1.25f);
-
-        addSubjectAction(btn, category);
-
-        return btn;
-    }
-
-    private void addSubjectAction(JButton btn, Category category) {
-        subjectButtons.put(category, btn);
-        btn.addActionListener(e -> {
-            Sound.playSFX("assets/Clicked.wav");
+    private void addSubject(GameWindow parent, String art, Category category) {
+        ArtButton btn = new ArtButton(art, "", () -> {
             logic.startQuestion(category);
             parent.showQuestion();
         });
+        place(btn, 440, 220 + subjectButtons.size() * 131, 976, 120, 40);
+        subjectButtons.put(category, btn);
     }
 
-    // Grey out subjects that have been used up
+    // Fade subjects that have been used up
     public void refresh() {
-        subjectButtons.forEach((category, btn) -> btn.setEnabled(logic.canUseCategory(category)));
-        repaint();
+        subjectButtons.forEach((category, btn) -> btn.setUsedUp(!logic.canUseCategory(category)));
+        statusLabel.setText(String.format("Question %d of %d   Winnings: %,d",
+                logic.getQuestionNumber(), GameLogic.TOTAL_QUESTIONS, logic.getTotalWinnings()));
+        refreshScreen();
     }
 
-    private JButton makeSmallButton(String path, String actionName) {
-        ImageIcon icon = new ImageIcon(path);
-        Image scaled = icon.getImage().getScaledInstance(
-                (int)(icon.getIconWidth() * 0.55),
-                (int)(icon.getIconHeight() * 0.55),
-                Image.SCALE_SMOOTH);
-
-        JButton btn = new JButton(new ImageIcon(scaled));
-        btn.setBorderPainted(false);
-        btn.setContentAreaFilled(false);
-        btn.setFocusPainted(false);
-
-        HelpersUI.addLightenOnHover(btn, 1.25f);
-
-        btn.addActionListener(e ->
-                Sound.playSFX("assets/Clicked.wav")
-        );
-
-        return btn;
-    }
-
+    // Charlie hops while the player points at a subject
     @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
-
-        if (bgImage != null)
-            g.drawImage(bgImage, 0, 0, getWidth(), getHeight(), this);
-
-        // Run status, inside the blue title bar of the background art
-        g.setColor(Color.WHITE);
-        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, getHeight() / 32));
-        g.drawString(String.format("Question %d of %d   Winnings: %,d",
-                logic.getQuestionNumber(), GameLogic.TOTAL_QUESTIONS, logic.getTotalWinnings()),
-                (int) (getWidth() * 0.16), (int) (getHeight() * 0.13));
-
-        if (charlieImage != null) {
-            int w = charlieImage.getWidth(null);
-            int h = charlieImage.getHeight(null);
-
-            g.drawImage(charlieImage,
-                    getWidth() - w - 40,
-                    getHeight() - h - 0,
-                    this
-            );
-        }
+    protected void animate(double t) {
+        boolean pointing = subjectButtons.values().stream()
+                .anyMatch(btn -> btn.isEnabled() && btn.getModel().isRollover());
+        charlie.dy = pointing ? hop(t % 0.7, 40) : 0;
     }
 }

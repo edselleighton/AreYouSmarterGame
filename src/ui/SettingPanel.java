@@ -6,49 +6,24 @@ import javax.sound.sampled.Clip;
 import javax.sound.sampled.FloatControl;
 import javax.swing.*;
 
-public class SettingPanel extends JPanel {
+public class SettingPanel extends HillsScreen {
 
-    private final GameWindow parent;
+    private static final Color INK = new Color(21, 7, 86);
+    private static final Color MUSIC_COLOR = new Color(249, 1, 124);
+    private static final Color SFX_COLOR = new Color(14, 176, 150);
 
-    private static final String BACKGROUND = "assets/SettingBG.png";
-    private static final String ICON_MUSIC = "assets/Music.png";
-    private static final String ICON_SFX   = "assets/SDFX.png";
-    private static final String BTN_BACK   = "assets/BACK.png";
-
-    private Image bgImage;
+    private final Image note = new ImageIcon("assets/music_note.png").getImage();
+    private final VolumeSlider musicSlider;
+    private final Picture charlie;
 
     public SettingPanel(GameWindow parent) {
-        this.parent = parent;
+        super(parent);
+        addPicture("assets/window_settings.png", 360, 160, 1200, 608);
+        charlie = addClassmate("charlie", 1740, 1040);
 
-        setLayout(new BorderLayout());
-        setOpaque(false);
-
-        Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
-        ImageIcon bgIc = new ImageIcon(BACKGROUND);
-
-        if (bgIc.getIconWidth() > 0)
-            bgImage = bgIc.getImage().getScaledInstance(
-                    screen.width, screen.height, Image.SCALE_SMOOTH);
-
-        JPanel centerCol = new JPanel();
-        centerCol.setLayout(new BoxLayout(centerCol, BoxLayout.Y_AXIS));
-        centerCol.setOpaque(false);
-
-        JLabel musicIcon = makeScaledIcon(ICON_MUSIC, 0.09);
-        JLabel sfxIcon   = makeScaledIcon(ICON_SFX,   0.09);
-
-        // -------------------------------------------
-        // SLIDERS (start at correct tick values)
-        // -------------------------------------------
-        JSlider musicSlider = makeVolumeSlider(getBGMTick());
-        JSlider sfxSlider   = makeVolumeSlider(getSFXTick());
-
-        // -------------------------------------------
-        // BGM SLIDER LOGIC
-        // -------------------------------------------
+        musicSlider = addVolume("assets/icon_music.png", getBGMTick(), MUSIC_COLOR, 336);
         musicSlider.addChangeListener(e -> {
-            int tick = musicSlider.getValue();
-            Sound.MenusVolume = mapBGMdB(tick);
+            Sound.MenusVolume = mapBGMdB(musicSlider.getValue());
 
             Clip clip = Sound.getBGMClip();
             if (clip != null) {
@@ -60,70 +35,47 @@ public class SettingPanel extends JPanel {
             }
         });
 
-        // -------------------------------------------
-        // SFX SLIDER LOGIC
-        // -------------------------------------------
+        VolumeSlider sfxSlider = addVolume("assets/icon_sound.png", getSFXTick(), SFX_COLOR, 544);
         sfxSlider.addChangeListener(e -> {
-            int tick = sfxSlider.getValue();
-            Sound.SFXVolume = mapSFXdB(tick);
-
+            Sound.SFXVolume = mapSFXdB(sfxSlider.getValue());
             Sound.playSFX("assets/Hover.wav"); // preview
         });
 
-        // Layout rows
-        centerCol.add(makeSettingRow(musicIcon, musicSlider));
-        centerCol.add(Box.createRigidArea(new Dimension(0, 40)));
-        centerCol.add(makeSettingRow(sfxIcon, sfxSlider));
-
-        JPanel centerWrapper = new JPanel(new BorderLayout());
-        centerWrapper.setOpaque(false);
-        centerWrapper.setBorder(BorderFactory.createEmptyBorder(250, 0, 0, 0));
-        centerWrapper.add(centerCol, BorderLayout.NORTH);
-
-        add(centerWrapper, BorderLayout.CENTER);
-
-        // BACK BUTTON
-        JButton backBtn = makeImageButton(BTN_BACK);
-        HelpersUI.addLightenOnHover(backBtn, 1.25f);
-        HelpersUI.addHoverSFX(backBtn, "assets/Hover.wav");
-
-        backBtn.addActionListener(e -> {
-            Sound.playSFX("assets/clicked.wav");
-
-            parent.switchTo(GameWindow.CARD_MENUOPTIONS);
-
-            HelpersUI.fadeInComponent(
-                    parent.getScreen(GameWindow.CARD_MENUOPTIONS),
-                    18, 0.06f,
-                    null
-            );
-        });
-
-        JPanel bottomLeftWrapper = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 20));
-        bottomLeftWrapper.setOpaque(false);
-        bottomLeftWrapper.add(backBtn);
-
-        add(bottomLeftWrapper, BorderLayout.SOUTH);
+        addBackButton(GameWindow.CARD_MENUOPTIONS);
     }
 
+    // One row: icon, slider and the volume as a number
+    private VolumeSlider addVolume(String icon, int tick, Color color, int y) {
+        addPicture(icon, 440, y, 152, 152);
+        VolumeSlider slider = new VolumeSlider(tick, color);
+        placePlain(slider, 650, y + 8, 660, 128);
 
-    /* ============================================================
-                      SLIDER + dB MAPPING LOGIC
-       ============================================================ */
+        JLabel value = new JLabel(volumeText(tick), SwingConstants.CENTER);
+        value.setForeground(INK);
+        place(value, 1340, y, 160, 144, 56);
+        slider.addChangeListener(e -> value.setText(volumeText(slider.getValue())));
+        return slider;
+    }
 
-    private JSlider makeVolumeSlider(int initialTick) {
-        return new JSlider(0, 5, initialTick) {{
-            setMajorTickSpacing(1);
-            setPaintTicks(true);
-            setPaintLabels(true);
+    private static String volumeText(int tick) {
+        return tick == 0 ? "OFF" : String.valueOf(tick);
+    }
 
-            setFont(new Font("Arial", Font.BOLD, 22));
-            setForeground(Color.WHITE);
-            setOpaque(false);
+    // While the music is on, Charlie dances and notes float up from the icon
+    @Override
+    protected void animate(double t) {
+        charlie.dy = musicSlider.getValue() > 0 ? hop(t % 1, 40) : 0;
+    }
 
-            setMaximumSize(new Dimension(500, 90));
-            setPreferredSize(new Dimension(500, 90));
-        }};
+    @Override
+    protected void paintEffects(Graphics2D g, double t) {
+        if (musicSlider.getValue() == 0) return;
+        for (int i = 0; i < 3; i++) {
+            double rise = (t / 3 + i / 3.0) % 1;
+            g.setComposite(AlphaComposite.SrcOver.derive((float) (1 - rise)));
+            g.drawImage(note, 1700 + i * 60 + snap(Math.sin(t * 2 + i) * 16),
+                    snap(480 - rise * 300), null);
+        }
     }
 
     // Map stored volume to slider tick
@@ -172,63 +124,5 @@ public class SettingPanel extends JPanel {
             case 5: return 0f;
         }
         return -10f;
-    }
-
-    /* ============================================================
-                            UI HELPERS
-       ============================================================ */
-
-    private JPanel makeSettingRow(JLabel icon, JSlider slider) {
-        JPanel row = new JPanel();
-        row.setLayout(new BoxLayout(row, BoxLayout.X_AXIS));
-        row.setOpaque(false);
-
-        row.add(icon);
-        row.add(Box.createRigidArea(new Dimension(55, 0)));
-        row.add(slider);
-
-        row.setAlignmentX(Component.CENTER_ALIGNMENT);
-        return row;
-    }
-
-    private JLabel makeScaledIcon(String path, double widthPercent) {
-        Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
-
-        ImageIcon raw = new ImageIcon(path);
-        int newWidth = (int) (screen.width * widthPercent);
-        int newHeight = (int) ((double) raw.getIconHeight() /
-                raw.getIconWidth() * newWidth);
-
-        Image scaled = raw.getImage().getScaledInstance(newWidth, newHeight, Image.SCALE_SMOOTH);
-        return new JLabel(new ImageIcon(scaled));
-    }
-
-    private JButton makeImageButton(String imagePath) {
-        Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
-        ImageIcon rawIcon = new ImageIcon(imagePath);
-
-        int newWidth = (int) (screen.width * 0.16);
-        int newHeight = (int) ((double) rawIcon.getIconHeight() /
-                rawIcon.getIconWidth() * newWidth);
-
-        Image scaled = rawIcon.getImage().getScaledInstance(
-                newWidth, newHeight, Image.SCALE_SMOOTH
-        );
-
-        JButton btn = new JButton(new ImageIcon(scaled));
-        btn.setBorderPainted(false);
-        btn.setContentAreaFilled(false);
-        btn.setFocusPainted(false);
-        btn.setOpaque(false);
-
-        return btn;
-    }
-
-    @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
-
-        if (bgImage != null)
-            g.drawImage(bgImage, 0, 0, getWidth(), getHeight(), this);
     }
 }

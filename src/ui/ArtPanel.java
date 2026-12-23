@@ -54,7 +54,7 @@ public class ArtPanel extends JPanel {
     }
 
     private Image background;
-    private BufferedImage scaledBackground;
+    private final Map<Image, BufferedImage> scaledImages = new HashMap<>();
     private long startedAt;
     private final List<Picture> pictures = new ArrayList<>();
     private final Map<Component, Placed> placed = new HashMap<>();
@@ -74,7 +74,7 @@ public class ArtPanel extends JPanel {
 
     protected void clearScreen(String backgroundPath) {
         background = new ImageIcon(backgroundPath).getImage();
-        scaledBackground = null;
+        scaledImages.clear();
         startedAt = System.nanoTime();
         pictures.clear();
         placed.clear();
@@ -90,10 +90,14 @@ public class ArtPanel extends JPanel {
     // name is the middle of the file name, such as "cat". Classmates keep their own size;
     // x is their middle and y is the floor.
     protected Classmate addClassmate(String name, int x, int y) {
+        return addClassmate(name, x, y, 1);
+    }
+
+    protected Classmate addClassmate(String name, int x, int y, double size) {
         Image image = new ImageIcon("assets/classmate_" + name + ".png").getImage();
         Image blink = new ImageIcon("assets/classmate_" + name + "_blink.png").getImage();
-        int w = image.getWidth(null);
-        int h = image.getHeight(null);
+        int w = (int) (image.getWidth(null) * size);
+        int h = (int) (image.getHeight(null) * size);
         Classmate classmate = new Classmate(image, blink, new Rectangle(x - w / 2, y - h, w, h));
         pictures.add(classmate);
         return classmate;
@@ -106,6 +110,10 @@ public class ArtPanel extends JPanel {
 
     // Moves pictures for this moment
     protected void animate(double t) {
+    }
+
+    // Draws clouds and stars behind the pictures, in canvas coordinates
+    protected void paintSky(Graphics2D g, double t) {
     }
 
     // Draws particles over the pictures and under the buttons, in canvas coordinates
@@ -141,6 +149,11 @@ public class ArtPanel extends JPanel {
         add(comp);
     }
 
+    // For components without text
+    protected void placePlain(JComponent comp, int x, int y, int w, int h) {
+        place(comp, x, y, w, h, 0);
+    }
+
     protected void removePlaced(Component comp) {
         placed.remove(comp);
         remove(comp);
@@ -167,6 +180,7 @@ public class ArtPanel extends JPanel {
         double fontScale = Math.min(getWidth() / (double) CANVAS_W, getHeight() / (double) CANVAS_H);
         placed.forEach((comp, p) -> {
             comp.setBounds(scale(p.area));
+            if (p.fontSize == 0) return;
             int size = Math.max(MIN_FONT, (int) (p.fontSize * fontScale));
             comp.setFont(font(size));
             while (size > MIN_FONT && !textFits(comp)) comp.setFont(font(--size));
@@ -187,8 +201,11 @@ public class ArtPanel extends JPanel {
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D) g.create();
         smooth(g2);
-        g2.drawImage(backgroundAtScreenSize(), 0, 0, null);
+        g2.drawImage(atScreenSize(background, getWidth(), getHeight(), BufferedImage.TYPE_INT_RGB), 0, 0, null);
         double t = seconds();
+        Graphics2D sky = canvasGraphics(g2);
+        paintSky(sky, t);
+        sky.dispose();
         for (Picture p : pictures) {
             Rectangle moved = new Rectangle(p.area);
             moved.translate(p.dx, p.dy);
@@ -197,14 +214,24 @@ public class ArtPanel extends JPanel {
             else draw(g2, p.image, moved);
         }
         g2.setComposite(AlphaComposite.SrcOver);
-        g2.scale(getWidth() / (double) CANVAS_W, getHeight() / (double) CANVAS_H);
-        paintEffects(g2, t);
+        Graphics2D effects = canvasGraphics(g2);
+        paintEffects(effects, t);
+        effects.dispose();
         g2.dispose();
+    }
+
+    private Graphics2D canvasGraphics(Graphics2D g2) {
+        Graphics2D scaled = (Graphics2D) g2.create();
+        scaled.scale(getWidth() / (double) CANVAS_W, getHeight() / (double) CANVAS_H);
+        return scaled;
     }
 
     private void draw(Graphics2D g2, Image image, Rectangle area) {
         Rectangle r = scale(area);
-        g2.drawImage(image, r.x, r.y, r.width, r.height, null);
+        // Sized from width and height alone, so it stays the same while the picture moves
+        Rectangle size = scale(new Rectangle(0, 0, area.width, area.height));
+        g2.drawImage(atScreenSize(image, size.width, size.height, BufferedImage.TYPE_INT_ARGB),
+                r.x, r.y, null);
     }
 
     private void paintClassmate(Graphics2D g2, Classmate c, Rectangle area, double t) {
@@ -228,17 +255,18 @@ public class ArtPanel extends JPanel {
         g2.setClip(clip);
     }
 
-    // Scaling the background is slow, so it is done once per window size
-    private Image backgroundAtScreenSize() {
-        if (scaledBackground == null || scaledBackground.getWidth() != getWidth()
-                || scaledBackground.getHeight() != getHeight()) {
-            scaledBackground = new BufferedImage(getWidth(), getHeight(), BufferedImage.TYPE_INT_RGB);
-            Graphics2D g2 = scaledBackground.createGraphics();
+    // Scaling pictures is slow, so each one is scaled once per window size
+    private BufferedImage atScreenSize(Image image, int w, int h, int type) {
+        BufferedImage scaled = scaledImages.get(image);
+        if (scaled == null || scaled.getWidth() != w || scaled.getHeight() != h) {
+            scaled = new BufferedImage(w, h, type);
+            Graphics2D g2 = scaled.createGraphics();
             smooth(g2);
-            g2.drawImage(background, 0, 0, getWidth(), getHeight(), null);
+            g2.drawImage(image, 0, 0, w, h, null);
             g2.dispose();
+            scaledImages.put(image, scaled);
         }
-        return scaledBackground;
+        return scaled;
     }
 
     static void smooth(Graphics2D g2) {

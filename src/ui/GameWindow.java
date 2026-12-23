@@ -79,6 +79,11 @@ public class GameWindow extends JFrame {
         layout.show(mainPanel, name);
     }
 
+    public void fadeTo(String name) {
+        showCard(name);
+        HelpersUI.fadeInComponent(getScreen(name), 18, 0.06f, null);
+    }
+
     public void switchTo(String name) {
         showCard(name);
     }
