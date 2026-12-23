@@ -40,6 +40,7 @@ public class GameScreenPanel extends ArtPanel {
 
     private void addSubject(GameWindow parent, String art, Category category) {
         ArtButton btn = new ArtButton(art, "", () -> {
+            Sound.playSFX("assets/pick_subject.wav");
             logic.startQuestion(category);
             parent.showQuestion();
         });

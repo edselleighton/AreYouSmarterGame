@@ -21,6 +21,7 @@ public class ResultScreen extends ArtPanel {
 
     private final List<Picture> classmates = new ArrayList<>();
     private Picture trophy; // null unless the player won
+    private boolean lightning; // a bolt is showing
 
     public ResultScreen(GameWindow parent, GameLogic logic) {
         this.parent = parent;
@@ -30,8 +31,10 @@ public class ResultScreen extends ArtPanel {
     public void refresh() {
         classmates.clear();
         trophy = null;
+        lightning = false;
 
         if (logic.isWon()) {
+            Sound.playSFX("assets/win.wav");
             clearScreen(HILLS);
             addPicture("assets/lettering_you_win.png", 564, 70, 792, 162);
             classmates.add(addClassmate("cat", 170, 1040));
@@ -40,11 +43,13 @@ public class ResultScreen extends ArtPanel {
             classmates.add(addClassmate("duck", 1750, 1040));
             trophy = addPicture("assets/trophy.png", 824, 510, 272, 240);
         } else if (logic.hasWalkedAway()) {
+            Sound.playSFX("assets/walk_away.wav");
             clearScreen(HILLS);
             addPicture("assets/lettering_you_walked_away.png", 248, 70, 1424, 144);
             classmates.add(addClassmate("bunny", 300, 1040));
             classmates.add(addClassmate("cat", 1470, 1040));
         } else {
+            Sound.playSFX("assets/game_over.wav");
             clearScreen(STORM);
             addPicture("assets/lettering_game_over.png", 474, 70, 972, 162);
             classmates.add(addClassmate("frog", 300, 1040));
@@ -76,6 +81,12 @@ public class ResultScreen extends ArtPanel {
                 classmates.get(i).dy = hop(turn - 0.3, 48);
             }
         }
+        if (!logic.isWon() && !logic.hasWalkedAway()) {
+            // A bolt every five seconds, with thunder as it appears
+            boolean flash = t % 5 > 1 && t % 5 < 1.25;
+            if (flash && !lightning) Sound.playSFX("assets/thunder.wav");
+            lightning = flash;
+        }
         if (trophy != null) trophy.dy = snap(Math.sin(t * 3) * 12);
     }
 
@@ -90,8 +101,7 @@ public class ResultScreen extends ArtPanel {
             Confetti.fall(g, t);
         } else if (!logic.hasWalkedAway()) {
             paintRain(g, t);
-            // A bolt every five seconds
-            if (t % 5 > 1 && t % 5 < 1.25) paintLightning(g);
+            if (lightning) paintLightning(g);
         }
     }
 

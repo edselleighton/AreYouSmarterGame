@@ -1,5 +1,6 @@
 package ui;
 
+import Utils.Sound;
 import core.GameLogic;
 import core.Helper;
 import core.Question;
@@ -37,6 +38,8 @@ public class QuestionPanel extends ArtPanel {
 
     private static final Color INK = new Color(21, 7, 86);
     private static final Color MESSAGE = new Color(144, 3, 173);
+
+    private static final int COPY_SOUND_MS = 400;
 
     private static final float USED_UP = 0.35f;
 
@@ -93,6 +96,7 @@ public class QuestionPanel extends ArtPanel {
             // Each classmate keeps their own spot, so gaps show who has already helped
             int x = 320 + (helper.getName().charAt(0) - 'A') * 320;
             Runnable pick = () -> {
+                Sound.playSFX("assets/pick_classmate.wav");
                 logic.assignNewHelper(helper);
                 parent.nextStep();
             };
@@ -107,6 +111,7 @@ public class QuestionPanel extends ArtPanel {
         Question question = logic.getCurrentQuestion();
         boolean lifelines = !logic.isFinalQuestion();
 
+        if (!lifelines) Sound.playSFX("assets/final_question.wav");
         startScreen();
         addPicture(QUESTION_WINDOW, 328, 56, 1264, 528);
         updateStatus();
@@ -121,7 +126,7 @@ public class QuestionPanel extends ArtPanel {
         String[] options = question.getOptions();
         for (int i = 0; i < options.length; i++) {
             int index = i;
-            ArtButton btn = new ArtButton(ANSWER, options[i], () -> submit(index));
+            ArtButton btn = new ArtButton(ANSWER, options[i], () -> submit(index, 0));
             answers.add(btn);
             place(btn, 328 + (i % 2) * 640, 608 + (i / 2) * 124, 624, 112, 42);
         }
@@ -130,6 +135,7 @@ public class QuestionPanel extends ArtPanel {
             helperPicture = addClassmate(CLASSMATES.get(logic.getCurrentHelper().getName()), 1764, 1020);
 
             ArtButton peekBtn = new ArtButton(BTN_PEEK, "", () -> {
+                Sound.playSFX("assets/peek.wav");
                 messageLabel.setText("Classmate " + logic.getCurrentHelper().getName()
                         + " answered: " + options[logic.peek()]);
                 actions.get(0).setUsedUp(true);
@@ -138,7 +144,10 @@ public class QuestionPanel extends ArtPanel {
             peekBtn.setUsedUp(!logic.canPeek());
             placeAction(peekBtn, 120, 910, 336, 133);
 
-            ArtButton copyBtn = new ArtButton(BTN_COPY, "", () -> submit(logic.copy()));
+            ArtButton copyBtn = new ArtButton(BTN_COPY, "", () -> {
+                Sound.playSFX("assets/copy.wav");
+                submit(logic.copy(), COPY_SOUND_MS);
+            });
             copyBtn.setUsedUp(!logic.canCopy());
             placeAction(copyBtn, 480, 910, 336, 133);
 
@@ -164,22 +173,28 @@ public class QuestionPanel extends ArtPanel {
         place(btn, x, y, w, h, 42);
     }
 
-    private void submit(int index) {
+    // soundDelayMs lets the copy sound finish before the result is heard
+    private void submit(int index, int soundDelayMs) {
         Question question = logic.getCurrentQuestion();
         GameLogic.Outcome outcome = logic.answer(index);
         String answer = question.getOptions()[index];
 
+        String sound;
         switch (outcome) {
             case CORRECT:
+                sound = "assets/correct.wav";
                 messageLabel.setText("\"" + answer + "\" is correct!");
                 break;
             case SAVED:
+                sound = "assets/save.wav";
                 saveBadge.alpha = USED_UP;
                 messageLabel.setText("\"" + answer + "\" is wrong, but Save kept you in the game!");
                 break;
             default:
+                sound = "assets/wrong.wav";
                 messageLabel.setText("\"" + answer + "\" is wrong.");
         }
+        playAfter(soundDelayMs, sound);
 
         for (int i = 0; i < answers.size(); i++) {
             ArtButton btn = answers.get(i);
@@ -197,6 +212,12 @@ public class QuestionPanel extends ArtPanel {
         placeAction(new ArtButton(BTN_NEXT, "", parent::nextStep), 1206, 896, 384, 152);
         statusLabel.setText(String.format("Winnings: %,d", logic.getTotalWinnings()));
         refreshScreen();
+    }
+
+    private static void playAfter(int delayMs, String sound) {
+        Timer timer = new Timer(delayMs, e -> Sound.playSFX(sound));
+        timer.setRepeats(false);
+        timer.start();
     }
 
     @Override
