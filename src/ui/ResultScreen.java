@@ -46,7 +46,8 @@ public class ResultScreen extends JPanel {
     }
 
     public void refresh() {
-        title.setText(logic.isWon() ? "YOU WIN!" : "GAME OVER");
+        title.setText(logic.isWon() ? "YOU WIN!"
+                : logic.hasWalkedAway() ? "YOU WALKED AWAY" : "GAME OVER");
         winnings.setText(String.format("Winnings: %,d", logic.getTotalWinnings()));
     }
 

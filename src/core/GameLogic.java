@@ -25,6 +25,7 @@ public class GameLogic {
     private Question currentQuestion;
     private int questionNumber;
     private boolean lost;
+    private boolean walkedAway;
 
     private final Map<Category, Integer> categoryUseCount = new EnumMap<>(Category.class);
     private final QuestionBank questionBank = new QuestionBank();
@@ -37,6 +38,7 @@ public class GameLogic {
     public void reset(){
         questionNumber = 1;
         lost = false;
+        walkedAway = false;
         player.setWinnings(0);
         player.resetLifelines();
         helpers = initializeHelpers();
@@ -68,7 +70,14 @@ public class GameLogic {
         return questionNumber > TOTAL_QUESTIONS;
     }
     public boolean isOver(){
-        return lost || isWon();
+        return lost || walkedAway || isWon();
+    }
+    public boolean hasWalkedAway(){
+        return walkedAway;
+    }
+    // Ends the run and keeps the winnings so far
+    public void walkAway(){
+        walkedAway = true;
     }
     public int getQuestionNumber(){
         return questionNumber;

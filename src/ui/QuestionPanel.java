@@ -98,6 +98,12 @@ public class QuestionPanel extends JPanel {
             actions.add(peekBtn);
             actions.add(copyBtn);
         }
+        if (logic.getTotalWinnings() > 0) {
+            actions.add(makeButton(String.format("WALK AWAY WITH %,d", logic.getTotalWinnings()), () -> {
+                logic.walkAway();
+                parent.nextStep();
+            }));
+        }
         refresh();
     }
 
