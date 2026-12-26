@@ -1,7 +1,6 @@
 package Utils;
 
 // Reads the question file for QuestionBank
-// (saving and loading high scores is still to do)
 
 import core.Category;
 import core.Question;

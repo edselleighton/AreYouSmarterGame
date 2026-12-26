@@ -28,7 +28,8 @@ public class ResultScreen extends ArtPanel {
         this.logic = logic;
     }
 
-    public void refresh() {
+    // highScorePlace is 0 when the run didn't make the high scores
+    public void refresh(int highScorePlace) {
         classmates.clear();
         trophy = null;
         lightning = false;
@@ -60,7 +61,13 @@ public class ResultScreen extends ArtPanel {
         JLabel winnings = new JLabel(String.format("Winnings: %,d", logic.getTotalWinnings()),
                 SwingConstants.CENTER);
         winnings.setForeground(Color.YELLOW);
-        place(winnings, 552, 306, 800, 144, 56);
+        place(winnings, 552, 306, 800, highScorePlace > 0 ? 96 : 144, 56);
+
+        if (highScorePlace > 0) {
+            JLabel highScore = new JLabel("New high score! #" + highScorePlace, SwingConstants.CENTER);
+            highScore.setForeground(Color.WHITE);
+            place(highScore, 552, 390, 800, 52, 36);
+        }
 
         place(new ArtButton("assets/button_play_again.png", "", parent::startRun),
                 725, 780, 469, 133, 40);

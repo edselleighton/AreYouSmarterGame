@@ -29,6 +29,7 @@ The game opens full screen, and Esc quits.
 - Pick a subject for each question: History, Guess the Paradigm, True / False, Code Snippets or Random Choice. Each can be used twice.
 - Pick a new classmate every 2 questions. Some are smarter than others, and it changes every game.
 - A wrong answer ends the game and loses your winnings, so you can walk away with them from question 2 on.
+- Your five best runs are saved under High Scores in the menu.
 
 You have three lifelines, each good for one use, but not on the final question:
 
@@ -45,7 +46,7 @@ You have three lifelines, each good for one use, but not on the final question:
 | `src/core` | Game rules, questions and lifelines |
 | `src/ui` | Screens, buttons and animations |
 | `src/player` | The player |
-| `src/Utils` | Sound and question loading |
+| `src/Utils` | Sound, question loading and high scores |
 | `assets` | Pictures, sounds and `questions.json` |
 
-Built with Java Swing, with no extra libraries. High scores are not saved yet.
+Built with Java Swing, with no extra libraries.
