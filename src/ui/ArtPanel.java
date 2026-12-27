@@ -54,6 +54,9 @@ public class ArtPanel extends JPanel {
         }
     }
 
+    protected int cameraY; // how far the whole scene is moved down; the sky fills the gap
+
+    private final Timer ticker;
     private BufferedImage background;
     private long startedAt;
     private long fadeStartedAt;
@@ -62,7 +65,7 @@ public class ArtPanel extends JPanel {
 
     public ArtPanel() {
         setLayout(null);
-        Timer ticker = new Timer(FRAME_MS, e -> {
+        ticker = new Timer(FRAME_MS, e -> {
             animate(seconds());
             repaint();
         });
@@ -71,6 +74,12 @@ public class ArtPanel extends JPanel {
             if (isShowing()) ticker.start();
             else ticker.stop();
         });
+    }
+
+    // For screens with fast movement, which looks choppy at the usual speed
+    protected void setFrameTime(int ms) {
+        ticker.setInitialDelay(0);
+        ticker.setDelay(ms);
     }
 
     protected void clearScreen(String backgroundPath) {
@@ -216,6 +225,7 @@ public class ArtPanel extends JPanel {
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D) g.create();
         smooth(g2);
+        g2.translate(0, cameraY * getHeight() / (double) CANVAS_H);
         Images.draw(g2, background, 0, 0, getWidth(), getHeight());
         double t = seconds();
         Graphics2D sky = canvasGraphics(g2);
