@@ -24,7 +24,7 @@ public class MainMenuPanel extends StreetScreen {
 
                 Sound.stopBGM();
                 Sound.isMenuMusicPlaying = false;
-                Sound.playBGM("assets/BgMusic.wav");
+                Sound.playBGM(Sound.MENU_MUSIC);
             }
         });
     }
@@ -33,8 +33,7 @@ public class MainMenuPanel extends StreetScreen {
         Sound.stopBGM();
         Sound.isMenuMusicPlaying = false;
 
-        Sound.playBGM("assets/GameBg.wav");
-        Sound.setBGMVolume(80);
+        Sound.playBGM(Sound.GAME_MUSIC);
 
         parent.startRun();
     }

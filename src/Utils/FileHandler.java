@@ -5,9 +5,10 @@ package Utils;
 
 import core.Category;
 import core.Question;
+import java.io.File;
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -23,10 +24,32 @@ public class FileHandler {
             "TrueOrFalse", Category.TRUE_OR_FALSE,
             "CodeSnippets", Category.CODE_SNIPPETS);
 
+    private static final File GAME_FOLDER = gameFolder();
+
+    // A game file such as "assets/title.png", wherever the game was started from
+    public static File gameFile(String path) {
+        return new File(GAME_FOLDER, path);
+    }
+
+    // The folder with assets in it: beside the jar, or above the compiled classes
+    private static File gameFolder() {
+        try {
+            File folder = new File(FileHandler.class.getProtectionDomain()
+                    .getCodeSource().getLocation().toURI());
+            while (folder != null) {
+                if (new File(folder, "assets/questions.json").isFile()) return folder;
+                folder = folder.getParentFile();
+            }
+        } catch (URISyntaxException | RuntimeException e) {
+            e.printStackTrace();
+        }
+        return new File("").getAbsoluteFile(); // the folder the game was started from
+    }
+
     public static Map<Category, List<Question>> loadQuestionsFromFile(String filePath) {
         Map<?, ?> root;
         try {
-            root = (Map<?, ?>) new JsonParser(Files.readString(Path.of(filePath))).parse();
+            root = (Map<?, ?>) new JsonParser(Files.readString(gameFile(filePath).toPath())).parse();
         } catch (IOException e) {
             throw new IllegalStateException("Could not read questions from " + filePath, e);
         }

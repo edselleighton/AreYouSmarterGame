@@ -89,8 +89,7 @@ public class QuestionPanel extends ArtPanel {
         addPicture(PICK_WINDOW, 160, 72, 1600, 272);
         updateStatus();
         place(statusLabel, 200, 88, 1330, 96, 32);
-        textArea.setText("Pick a classmate to help you with the next 2 questions.");
-        place(textArea, 296, 236, 1400, 72, 38);
+        placeText("Pick a classmate to help you with the next 2 questions.", 296, 236, 1400, 72, 38);
 
         for (Helper helper : logic.getHelpers()) {
             // Each classmate keeps their own spot, so gaps show who has already helped
@@ -116,8 +115,7 @@ public class QuestionPanel extends ArtPanel {
         addPicture(QUESTION_WINDOW, 328, 56, 1264, 528);
         updateStatus();
         place(statusLabel, 368, 72, 1020, 96, 32);
-        textArea.setText(question.getQuestionText());
-        place(textArea, 456, 212, 1080, 268, 44);
+        placeText(question.getQuestionText(), 456, 212, 1080, 268, 44);
         messageLabel.setText(lifelines
                 ? "Classmate " + logic.getCurrentHelper().getName() + " is helping you."
                 : "Final question: no lifelines!");
@@ -166,6 +164,13 @@ public class QuestionPanel extends ArtPanel {
             placeAction(walkBtn, 1200, 885, 420, 174);
         }
         refreshScreen();
+    }
+
+    // Placed first and filled after: text set before it is on the screen gets its lines broken
+    // for the wrong display scale, and long ones are cut off
+    private void placeText(String text, int x, int y, int w, int h, int fontSize) {
+        place(textArea, x, y, w, h, fontSize);
+        textArea.setText(text);
     }
 
     private void placeAction(ArtButton btn, int x, int y, int w, int h) {

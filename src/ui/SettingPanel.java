@@ -3,8 +3,6 @@ package ui;
 import Utils.Sound;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import javax.sound.sampled.Clip;
-import javax.sound.sampled.FloatControl;
 import javax.swing.*;
 
 public class SettingPanel extends HillsScreen {
@@ -12,6 +10,13 @@ public class SettingPanel extends HillsScreen {
     private static final Color INK = new Color(21, 7, 86);
     private static final Color MUSIC_COLOR = new Color(249, 1, 124);
     private static final Color SFX_COLOR = new Color(14, 176, 150);
+
+    // Volume for each step of the music slider, from OFF up. Step 3, the default, keeps the
+    // music behind the sound effects.
+    private static final float[] MUSIC_DB = {-80f, -27f, -21f, -15f, -9f, -3f};
+
+    private static final String MUSIC_CREDIT =
+            "Music: 8 Bit Nostalgia and A Bit Of Hope, www.FesliyanStudios.com";
 
     private final BufferedImage note = Images.load("assets/music_note.png");
     private final VolumeSlider musicSlider;
@@ -22,25 +27,19 @@ public class SettingPanel extends HillsScreen {
         addPicture("assets/window_settings.png", 360, 160, 1200, 608);
         charlie = addClassmate("charlie", 1740, 1040);
 
-        musicSlider = addVolume("assets/icon_music.png", getBGMTick(), MUSIC_COLOR, 336);
-        musicSlider.addChangeListener(e -> {
-            Sound.MenusVolume = mapBGMdB(musicSlider.getValue());
-
-            Clip clip = Sound.getBGMClip();
-            if (clip != null) {
-                try {
-                    FloatControl gain =
-                        (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-                    gain.setValue(Sound.MenusVolume);
-                } catch (Exception ignore) {}
-            }
-        });
+        musicSlider = addVolume("assets/icon_music.png", musicTick(), MUSIC_COLOR, 336);
+        musicSlider.addChangeListener(
+                e -> Sound.setMusicVolume(MUSIC_DB[musicSlider.getValue()]));
 
         VolumeSlider sfxSlider = addVolume("assets/icon_sound.png", getSFXTick(), SFX_COLOR, 544);
         sfxSlider.addChangeListener(e -> {
             Sound.SFXVolume = mapSFXdB(sfxSlider.getValue());
             Sound.playSFX("assets/Hover.wav"); // preview
         });
+
+        JLabel credit = new JLabel(MUSIC_CREDIT, SwingConstants.CENTER);
+        credit.setForeground(INK);
+        place(credit, 392, 692, 1120, 44, 28);
 
         addBackButton(GameWindow.CARD_MENUOPTIONS);
     }
@@ -79,16 +78,11 @@ public class SettingPanel extends HillsScreen {
         }
     }
 
-    // Map stored volume to slider tick
-    private int getBGMTick() {
-        float v = Sound.MenusVolume;
-
-        if (v <= -60f) return 0;   // mute
-        if (v <= -25f) return 1;   // default = TICK 1
-        if (v <= -10f) return 2;
-        if (v <= -5f)  return 3;
-        if (v <= -2f)  return 4;
-        return 5;
+    // The slider step nearest to the music volume now
+    private static int musicTick() {
+        int tick = 0;
+        while (tick < MUSIC_DB.length - 1 && MUSIC_DB[tick] < Sound.getMusicVolume()) tick++;
+        return tick;
     }
 
     private int getSFXTick() {
@@ -103,18 +97,6 @@ public class SettingPanel extends HillsScreen {
     }
 
     // Tick → dB
-    private float mapBGMdB(int tick) {
-        switch (tick) {
-            case 0: return -80f;   // mute
-            case 1: return -25f;   // DEFAULT START (TICK 1)
-            case 2: return -10f;
-            case 3: return -5f;
-            case 4: return -2f;
-            case 5: return 0f;
-        }
-        return -10f;
-    }
-
     private float mapSFXdB(int tick) {
         switch (tick) {
             case 0: return -80f;

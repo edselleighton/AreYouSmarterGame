@@ -1,5 +1,6 @@
 package ui;
 
+import Utils.FileHandler;
 import java.awt.DisplayMode;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
@@ -23,7 +24,7 @@ class Images {
 
     static BufferedImage load(String path) {
         return loaded.computeIfAbsent(path, p -> {
-            Image image = new ImageIcon(p).getImage();
+            Image image = new ImageIcon(FileHandler.gameFile(p).getPath()).getImage();
             BufferedImage copy = new BufferedImage(Math.max(1, image.getWidth(null)),
                     Math.max(1, image.getHeight(null)), BufferedImage.TYPE_INT_ARGB_PRE);
             Graphics2D g2 = copy.createGraphics();

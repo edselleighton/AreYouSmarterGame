@@ -1,6 +1,5 @@
 package Utils;
 
-import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -9,17 +8,38 @@ import javax.sound.sampled.*;
 
 public class Sound {
 
-    private static volatile Clip bgmClip;
+    // Only used on the music thread
+    private static Clip bgmClip;
+    private static String bgmPath;
 
     public static boolean isMenuMusicPlaying = false;
     public static boolean comingFromGame = false;
 
-    public static float MenusVolume = -25.0f;  // default menu BGM volume (dB)
+    public static final String MENU_MUSIC = "assets/BgMusic.wav";
+    public static final String GAME_MUSIC = "assets/GameBg.wav";
+    private static final float GAME_MUSIC_BOOST = 10f; // recorded about this much quieter (dB)
+    private static final float MUTE = -80f;
+    private static final float MAX_GAIN = 6f; // the most Java's volume control allows
+
+    private static volatile float musicVolume = -15.0f; // from Settings, for every track (dB)
     public static float SFXVolume   = -5.0f;   // default SFX volume (dB)
 
-    // Getter so SettingPanel can access the clip safely
-    public static Clip getBGMClip() {
-        return bgmClip;
+    public static float getMusicVolume() {
+        return musicVolume;
+    }
+
+    // Changes the music that is playing now and any that starts later
+    public static void setMusicVolume(float decibels) {
+        musicVolume = decibels;
+        musicThread.execute(() -> {
+            if (bgmClip != null) setGain(bgmClip, musicGain(bgmPath));
+        });
+    }
+
+    static float musicGain(String path) {
+        if (musicVolume <= MUTE) return MUTE;
+        float boost = path.equals(GAME_MUSIC) ? GAME_MUSIC_BOOST : 0;
+        return Math.min(MAX_GAIN, musicVolume + boost);
     }
 
 
@@ -40,7 +60,7 @@ public class Sound {
     }
 
     private static Clip openClip(String path) throws Exception {
-        try (AudioInputStream audio = AudioSystem.getAudioInputStream(new File(path))) {
+        try (AudioInputStream audio = AudioSystem.getAudioInputStream(FileHandler.gameFile(path))) {
             Clip clip = AudioSystem.getClip();
             clip.open(audio);
             return clip;
@@ -104,8 +124,9 @@ public class Sound {
             closeBGM();
             try {
                 Clip clip = openClip(path);
-                setGain(clip, MenusVolume);
+                setGain(clip, musicGain(path));
                 bgmClip = clip;
+                bgmPath = path;
                 clip.loop(Clip.LOOP_CONTINUOUSLY);
             } catch (Exception e) {
                 e.printStackTrace();
@@ -124,26 +145,5 @@ public class Sound {
     private static void closeBGM() {
         if (bgmClip != null) bgmClip.close();
         bgmClip = null;
-    }
-
-
-    /** Adjust BGM volume by percent */
-    public static void setBGMVolume(int volumePercent) {
-        musicThread.execute(() -> {
-            if (bgmClip == null) return;
-
-            try {
-                FloatControl gain = (FloatControl) bgmClip.getControl(FloatControl.Type.MASTER_GAIN);
-
-                float min = gain.getMinimum();
-                float max = gain.getMaximum();
-
-                float value = min + (max - min) * (volumePercent / 100f);
-                gain.setValue(value);
-
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        });
     }
 }

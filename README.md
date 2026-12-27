@@ -19,8 +19,6 @@ javac -encoding UTF-8 -d out -sourcepath src src/main/Game.java
 java -cp out main.Game
 ```
 
-Run it from the project folder, so the game can find `assets`.
-
 The game opens full screen, and Esc quits.
 
 ## How to play
@@ -47,5 +45,10 @@ You have three lifelines, each good for one use, but not on the final question:
 | `src/player` | The player |
 | `src/Utils` | Sound and question loading |
 | `assets` | Pictures, sounds and `questions.json` |
+| `test` | Checks for the game, with how to run them |
 
 Built with Java Swing, with no extra libraries. High scores are not saved yet.
+
+## Credits
+
+Background music: [FesliyanStudios.com](https://www.FesliyanStudios.com). The menu plays "8 Bit Nostalgia" and a run plays "A Bit Of Hope".
