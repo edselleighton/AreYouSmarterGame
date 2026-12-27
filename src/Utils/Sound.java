@@ -22,7 +22,7 @@ public class Sound {
     private static final float MAX_GAIN = 6f; // the most Java's volume control allows
 
     private static volatile float musicVolume = -15.0f; // from Settings, for every track (dB)
-    public static float SFXVolume   = -5.0f;   // default SFX volume (dB)
+    public static float SFXVolume   = -3.0f;   // default SFX volume (dB), step 4 of the Settings slider
 
     public static float getMusicVolume() {
         return musicVolume;
