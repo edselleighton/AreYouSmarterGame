@@ -88,6 +88,7 @@ public class GameWindow extends JFrame {
                         "assets/button_play_again.png", "assets/button_main_menu.png"),
                 List.of("assets/pick_window.png", "assets/question_window.png",
                         "assets/winnings_plaque.png", "assets/lettering_you_win.png",
+                        "assets/storm_cloud_big.png", "assets/storm_cloud_small.png",
                         "assets/lettering_you_walked_away.png", "assets/lettering_game_over.png"));
     }
 

@@ -14,6 +14,14 @@ class Sky {
     };
 
     static void paint(Graphics2D g, double t) {
+        stars(g, t);
+        cloud(g, BIG, 60, 60, 14, t);
+        cloud(g, SMALL, 620, 190, 22, t);
+        cloud(g, BIG, 1180, 120, 18, t);
+        cloud(g, SMALL, 1650, 30, 26, t);
+    }
+
+    static void stars(Graphics2D g, double t) {
         Random random = new Random(11);
         for (int i = 0; i < 60; i++) {
             int x = random.nextInt(240) * ArtPanel.PIXEL;
@@ -22,10 +30,6 @@ class Sky {
             g.setColor(STARS[i % STARS.length]);
             g.fillRect(x, y, ArtPanel.PIXEL, ArtPanel.PIXEL);
         }
-        cloud(g, BIG, 60, 60, 14, t);
-        cloud(g, SMALL, 620, 190, 22, t);
-        cloud(g, BIG, 1180, 120, 18, t);
-        cloud(g, SMALL, 1650, 30, 26, t);
     }
 
     // Drifts right and comes back in on the left
