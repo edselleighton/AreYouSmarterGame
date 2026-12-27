@@ -8,23 +8,23 @@ import java.util.List;
 // The neon street behind the splash screen and the main menu
 abstract class StreetScreen extends ArtPanel {
 
-    private static final String[] CAST = {"cat", "frog", "bunny", "charlie", "panda", "duck"};
+    protected static final String[] CAST = {"cat", "frog", "bunny", "charlie", "panda", "duck"};
 
     // Start and width of each title letter, in pixels of the original drawing
-    private static final int[][] LETTERS = {
+    protected static final int[][] LETTERS = {
         {0, 7}, {9, 9}, {17, 6}, {22, 7}, {28, 7}, {34, 6}, {39, 7},
         {45, 7}, {51, 5}, {55, 7}, {61, 7}, {67, 7}, {73, 7}, {79, 7}
     };
-    private static final int LETTER_HEIGHT = 9;
+    protected static final int LETTER_HEIGHT = 9;
     private static final int TITLE_PIXEL = 20; // size of those pixels in the image file
 
     protected final GameWindow parent;
-    private final List<BufferedImage> letters = new ArrayList<>();
-    private final int titleX;
-    private final int titleY;
-    private final int titleSize;
-    private final Picture lights;
-    private final List<Picture> cast = new ArrayList<>();
+    protected final List<BufferedImage> letters = new ArrayList<>();
+    protected final int titleX;
+    protected final int titleY;
+    protected final int titleSize;
+    protected final Picture lights;
+    protected final List<Picture> cast = new ArrayList<>();
 
     // castX holds where each of the six characters stands
     StreetScreen(GameWindow parent, int titleX, int titleY, int titleSize, int[] castX) {
@@ -64,9 +64,16 @@ abstract class StreetScreen extends ArtPanel {
     @Override
     protected void paintEffects(Graphics2D g, double t) {
         for (int i = 0; i < LETTERS.length; i++) {
-            int y = titleY + snap(Math.sin(t * 3 - i * 0.5) * 12);
-            Images.draw(g, letters.get(i), titleX + LETTERS[i][0] * titleSize, y,
-                    LETTERS[i][1] * titleSize, LETTER_HEIGHT * titleSize);
+            drawLetter(g, letters.get(i), i, titleY + wave(i, t));
         }
+    }
+
+    protected static int wave(int letter, double t) {
+        return snap(Math.sin(t * 3 - letter * 0.5) * 12);
+    }
+
+    protected void drawLetter(Graphics2D g, BufferedImage image, int letter, int y) {
+        Images.draw(g, image, titleX + LETTERS[letter][0] * titleSize, y,
+                LETTERS[letter][1] * titleSize, LETTER_HEIGHT * titleSize);
     }
 }

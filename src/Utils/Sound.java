@@ -75,6 +75,13 @@ public class Sound {
         });
     }
 
+    public static void stopSFX(String path) {
+        sfxThread.execute(() -> {
+            Clip clip = sfxClips.get(path);
+            if (clip != null) clip.stop();
+        });
+    }
+
     // Only used on the sfx thread
     private static Clip sfxClip(String path) {
         if (!sfxClips.containsKey(path)) {
