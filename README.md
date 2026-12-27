@@ -36,19 +36,19 @@ You have three lifelines, each good for one use, but not on the final question:
 | Copy | Locks in your classmate's answer |
 | Save | Forgives your first wrong answer automatically |
 
+## Credits
+
+Background music: [FesliyanStudios.com](https://www.FesliyanStudios.com). The menu plays "8 Bit Nostalgia" and a run plays "A Bit Of Hope".
+
 ## Project layout
 
 | Folder | What is in it |
 | --- | --- |
+| `test` | Checks for the game, with how to run them |
 | `src/core` | Game rules, questions and lifelines |
 | `src/ui` | Screens, buttons and animations |
 | `src/player` | The player |
 | `src/Utils` | Sound and question loading |
 | `assets` | Pictures, sounds and `questions.json` |
-| `test` | Checks for the game, with how to run them |
 
 Built with Java Swing, with no extra libraries. High scores are not saved yet.
-
-## Credits
-
-Background music: [FesliyanStudios.com](https://www.FesliyanStudios.com). The menu plays "8 Bit Nostalgia" and a run plays "A Bit Of Hope".
