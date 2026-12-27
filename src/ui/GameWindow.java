@@ -1,5 +1,6 @@
 package ui;
 
+import Utils.HighScores;
 import core.GameLogic;
 import java.awt.*;
 import java.util.HashMap;
@@ -16,9 +17,11 @@ public class GameWindow extends JFrame {
     private final Map<String, JComponent> screens = new HashMap<>();
 
     private final GameLogic logic = new GameLogic();
+    private final HighScores highScores = new HighScores();
     private GameScreenPanel subjectScreen;
     private QuestionPanel questionScreen;
     private ResultScreen resultScreen;
+    private HighScorePanel highScoreScreen;
 
     public static final String CARD_SPLASH = "splash";
     public static final String CARD_MAINMENU = "mainMenu";
@@ -55,7 +58,8 @@ public class GameWindow extends JFrame {
         addCard(CARD_MENUOPTIONS, new MenuOptionsPanel(this));
         addCard(CARD_HOWTOPLAY, new HowToPlayPanel(this));
         addCard(CARD_SETTINGS, new SettingPanel(this));
-        addCard(CARD_HIGHSCORES, new HighScorePanel(this));
+        highScoreScreen = new HighScorePanel(this, highScores);
+        addCard(CARD_HIGHSCORES, highScoreScreen);
 
         getContentPane().add(mainPanel);
 
@@ -114,7 +118,9 @@ public class GameWindow extends JFrame {
     // Shows whichever screen the run needs next
     public void nextStep() {
         if (logic.isOver()) {
-            resultScreen.refresh();
+            int place = highScores.add(logic.getTotalWinnings());
+            highScoreScreen.refresh();
+            resultScreen.refresh(place);
             showCard(CARD_RESULT);
         } else if (logic.needsNewHelper()) {
             questionScreen.showHelperPick();
