@@ -15,6 +15,7 @@ public class GameScreenPanel extends ArtPanel {
     private final Map<Category, ArtButton> subjectButtons = new EnumMap<>(Category.class);
     private final JLabel statusLabel = new JLabel("", SwingConstants.CENTER);
     private final Picture charlie;
+    private boolean leaving; // Back was pressed once, with winnings to lose
 
     public GameScreenPanel(GameWindow parent, GameLogic logic) {
         this.logic = logic;
@@ -33,6 +34,13 @@ public class GameScreenPanel extends ArtPanel {
         addSubject(parent, "assets/subject_random_choice.png", Category.RANDOM_CHOICE);
 
         place(new ArtButton("assets/button_back.png", "", () -> {
+            if (logic.getTotalWinnings() > 0 && !leaving) {
+                leaving = true;
+                statusLabel.setText(String.format("Press Back again to leave and lose %,d",
+                        logic.getTotalWinnings()));
+                refreshScreen();
+                return;
+            }
             Sound.comingFromGame = true;
             parent.fadeTo(GameWindow.CARD_MAINMENU);
         }), 32, 915, 336, 133, 40);
@@ -50,6 +58,7 @@ public class GameScreenPanel extends ArtPanel {
 
     // Fade subjects that have been used up
     public void refresh() {
+        leaving = false;
         subjectButtons.forEach((category, btn) -> btn.setUsedUp(!logic.canUseCategory(category)));
         statusLabel.setText(String.format("Question %d of %d   Winnings: %,d",
                 logic.getQuestionNumber(), GameLogic.TOTAL_QUESTIONS, logic.getTotalWinnings()));

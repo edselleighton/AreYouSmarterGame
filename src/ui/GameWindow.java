@@ -35,7 +35,7 @@ public class GameWindow extends JFrame {
 
 
     public GameWindow() {
-        super("Are You Smarter Than a 5th Grader?");
+        super("A Million-Bytes");
 
         // === FULLSCREEN MODE (Safe Borderless Fullscreen) ===
         setUndecorated(true);           // remove title bar

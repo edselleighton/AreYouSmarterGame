@@ -54,6 +54,13 @@ public class ArtButton extends JButton {
         repaint();
     }
 
+    // The second half of a double-click would press whatever the first half brought up
+    @Override
+    protected void processMouseEvent(MouseEvent e) {
+        if (e.getID() == MouseEvent.MOUSE_PRESSED && e.getClickCount() > 1) return;
+        super.processMouseEvent(e);
+    }
+
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();
