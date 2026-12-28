@@ -112,6 +112,10 @@ public class ArtPanel extends JPanel {
         return classmate;
     }
 
+    protected void restartClock() {
+        startedAt = System.nanoTime();
+    }
+
     // Seconds since this screen was set up
     protected double seconds() {
         return (System.nanoTime() - startedAt) / 1e9;
