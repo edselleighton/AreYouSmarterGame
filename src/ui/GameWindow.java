@@ -1,8 +1,11 @@
 package ui;
 
 import Utils.HighScores;
+import Utils.Sound;
 import core.GameLogic;
 import java.awt.*;
+import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,10 +24,13 @@ public class GameWindow extends JFrame {
     private GameScreenPanel subjectScreen;
     private QuestionPanel questionScreen;
     private ResultScreen resultScreen;
+    private CutscenePanel cutscene;
+    private boolean cutsceneShown = false;
     private HighScorePanel highScoreScreen;
 
     public static final String CARD_SPLASH = "splash";
     public static final String CARD_MAINMENU = "mainMenu";
+    public static final String CARD_CUTSCENE = "cutscene";
     public static final String CARD_GAME = "gameScreen";
     public static final String CARD_MENUOPTIONS = "menuOptions";
     public static final String CARD_HOWTOPLAY = "howToPlay";
@@ -49,6 +55,8 @@ public class GameWindow extends JFrame {
         // create and register screens
         addCard(CARD_SPLASH, new SplashScreenPanel(this));
         addCard(CARD_MAINMENU, new MainMenuPanel(this));
+        cutscene = new CutscenePanel(this);
+        addCard(CARD_CUTSCENE, cutscene);
         subjectScreen = new GameScreenPanel(this, logic);
         questionScreen = new QuestionPanel(this, logic);
         resultScreen = new ResultScreen(this, logic);
@@ -81,7 +89,9 @@ public class GameWindow extends JFrame {
         Images.preload(
                 List.of("assets/street_background.png", "assets/street_lights.png",
                         "assets/hills_background.png", "assets/classroom_background.png",
-                        "assets/hallway_background.png", "assets/storm_background.png"),
+                        "assets/hallway_background.png", "assets/storm_background.png",
+                        "assets/school_background.png", "assets/school.png",
+                        "assets/hallway_open_door.png"),
                 List.of("assets/button_small.png", "assets/button_peek.png", "assets/button_copy.png",
                         "assets/button_walk_away_amount.png", "assets/button_next.png",
                         "assets/answer_normal.png", "assets/answer_correct.png", "assets/answer_wrong.png",
@@ -111,9 +121,43 @@ public class GameWindow extends JFrame {
     }
 
     public void startRun() {
+        newRun();
+        nextStep();
+    }
+
+    // The first run after opening the game starts with the cutscene. menuTime is the menu's clock.
+    void startFromMenu(double menuTime) {
+        newRun();
+        if (cutsceneShown) {
+            Sound.playBGM(Sound.GAME_MUSIC);
+            nextStep();
+            return;
+        }
+        cutsceneShown = true;
+        Sound.prepareBGM(Sound.GAME_MUSIC);
+        cutscene.play(menuTime);
+        showCard(CARD_CUTSCENE);
+    }
+
+    private void newRun() {
         logic.setPlayer(new Player("Player"));
         logic.reset();
-        nextStep();
+    }
+
+    // The first screen of a run as it will look, so the cutscene can bring it in
+    BufferedImage pictureOfNextStep() {
+        questionScreen.showHelperPick();
+        questionScreen.doLayout();
+        AffineTransform toScreen = getGraphicsConfiguration().getDefaultTransform();
+        BufferedImage picture = new BufferedImage(
+                (int) Math.round(questionScreen.getWidth() * toScreen.getScaleX()),
+                (int) Math.round(questionScreen.getHeight() * toScreen.getScaleY()),
+                BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D g = picture.createGraphics();
+        g.transform(toScreen);
+        questionScreen.paint(g);
+        g.dispose();
+        return picture;
     }
 
     // Shows whichever screen the run needs next

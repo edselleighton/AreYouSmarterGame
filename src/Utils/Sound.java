@@ -12,6 +12,10 @@ public class Sound {
     private static Clip bgmClip;
     private static String bgmPath;
 
+    // Music opened ahead of time, only used on the music thread
+    private static Clip readyClip;
+    private static String readyPath;
+
     public static boolean isMenuMusicPlaying = false;
     public static boolean comingFromGame = false;
 
@@ -130,11 +134,25 @@ public class Sound {
         musicThread.execute(() -> {
             closeBGM();
             try {
-                Clip clip = openClip(path);
+                Clip clip = path.equals(readyPath) ? readyClip : openClip(path);
+                readyPath = null;
                 setGain(clip, musicGain(path));
                 bgmClip = clip;
                 bgmPath = path;
                 clip.loop(Clip.LOOP_CONTINUOUSLY);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
+    }
+
+
+    /** Opens music early, so that playBGM starts it at once */
+    public static void prepareBGM(String path) {
+        musicThread.execute(() -> {
+            try {
+                readyClip = openClip(path);
+                readyPath = path;
             } catch (Exception e) {
                 e.printStackTrace();
             }
